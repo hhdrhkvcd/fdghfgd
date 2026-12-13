@@ -588,7 +588,7 @@ function frame(t){game.animTime=t/1000;const w=canvas.clientWidth,h=canvas.clien
 gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(game.mode==='home'?.43:.43,game.mode==='home'?.62:.65,game.mode==='home'?.78:.84,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 const p=game.player,py=p.yaw,cy=game.cameraYaw;let eye,center;
 if(game.third){eye=[p.x-Math.sin(cy)*game.cameraDistance,2.55+game.pitch*2,p.z-Math.cos(cy)*game.cameraDistance];center=[p.x,1.15,p.z];}
-else{eye=[p.x,.98,p.z];center=[p.x+Math.sin(cy)*3,1.0+game.pitch,p.z+Math.cos(cy)*3];}
+else{const headBob=Math.sin(game.walkPhase*2.0)*.032*game.walkAmount;eye=[p.x,.98+headBob,p.z];center=[p.x+Math.sin(cy)*3,1.0+game.pitch+headBob*.55,p.z+Math.cos(cy)*3];}
 gl.uniformMatrix4fv(L.v,false,lookAt(eye,center,[0,1,0]));gl.uniformMatrix4fv(L.pr,false,persp(Math.PI/3,W/H,.1,100));gl.uniform3f(L.light,-.48,.88,.36);gl.uniform3f(L.eye,eye[0],eye[1],eye[2]);gl.uniform3f(L.fog,game.mode==='home'?.48:.45,game.mode==='home'?.62:.66,game.mode==='home'?.76:.82);
 if(game.mode==='home'){apartment();if(game.third)playerModel();hideStoreLabels();}
 else{district();if(game.third)playerModel();renderStoreLabels(eye,center,w,h);}
