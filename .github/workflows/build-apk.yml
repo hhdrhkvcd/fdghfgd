@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - 'game/index.html'
+      - 'game/assets/**'
       - '.github/workflows/build-apk.yml'
       - 'PC_Building_Society_3D_Android_Project.zip'
 
