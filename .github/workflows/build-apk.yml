@@ -2,6 +2,13 @@ name: Build PC Building Society 3D APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'game/index.html'
+      - '.github/workflows/build-apk.yml'
+      - 'PC_Building_Society_3D_Android_Project.zip'
 
 permissions:
   contents: read
@@ -50,7 +57,16 @@ jobs:
         run: |
           set -euo pipefail
           cd "$PROJECT_DIR"
-          gradle assembleDebug --no-daemon
+          ATTEMPT=1
+          until gradle assembleDebug --no-daemon; do
+            if [ "$ATTEMPT" -ge 3 ]; then
+              echo "Gradle failed after 3 attempts."
+              exit 1
+            fi
+            echo "Gradle attempt $ATTEMPT failed; retrying after a short cooldown..."
+            sleep $((ATTEMPT * 25))
+            ATTEMPT=$((ATTEMPT + 1))
+          done
           test -f app/build/outputs/apk/debug/app-debug.apk
           cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/PC_Building_Society_3D.apk"
 
