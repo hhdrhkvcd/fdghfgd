@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#111a24">
+<title>PC Building Society — Ижевск</title>
+<style>
+:root{--panel:rgba(15,24,36,.91);--line:rgba(190,213,239,.22);--blue:#438cf5;--text:#f2f6fc;--muted:#a9bacd}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111a24;color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glass{background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(10px);box-shadow:0 6px 24px #0003}
+#top{position:absolute;z-index:4;left:10px;right:10px;top:8px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+#brand{padding:8px 11px}#brand b{display:block;font-size:13px;letter-spacing:.5px}#brand small,#wallet small{font-size:10px;color:var(--muted)}
+#wallet{padding:7px 11px;text-align:right;font-size:18px;font-weight:800;color:#85edb1}
+#location{position:absolute;z-index:3;top:67px;left:50%;transform:translateX(-50%);padding:6px 12px;color:#e7f1ff;font-size:11px;white-space:nowrap;pointer-events:none}
+#joystick{position:absolute;z-index:5;left:14px;bottom:18px;width:112px;height:112px;border-radius:50%;background:#17253699;border:1px solid #d5e7ff55;touch-action:none}
+#knob{position:absolute;width:48px;height:48px;border-radius:50%;left:31px;top:31px;background:#d6e8ff99;border:1px solid #fff9;box-shadow:0 3px 12px #0005;pointer-events:none}
+#actions{position:absolute;z-index:5;right:12px;bottom:18px;display:flex;flex-direction:column;gap:8px}
+button{border:1px solid #ffffff20;border-radius:12px;padding:11px 13px;background:#243a55;color:#f2f6fc;font-weight:700;font-size:12px;min-height:42px}
+button.primary{background:#397fe5}button.gold{background:#8c642b}button:disabled{opacity:.42}
+#panel{position:absolute;z-index:8;left:10px;right:10px;bottom:142px;max-height:42vh;overflow:auto;padding:13px;display:none}
+#panel.show{display:block}#panel h2{font-size:16px;margin:0 0 9px}#panel p{font-size:12px;line-height:1.45;color:#d4dfed;margin:6px 0}
+.panelrow{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid #ffffff18;padding:8px 0}
+.panelrow:first-of-type{border-top:0}.desc{font-size:11px;color:var(--muted);margin-top:2px}
+.panelrow button{min-width:100px}
+#toast{position:absolute;z-index:12;left:50%;top:48%;transform:translate(-50%,-50%);max-width:85%;padding:12px 16px;text-align:center;font-size:13px;display:none}
+#hint{position:absolute;z-index:3;left:50%;bottom:138px;transform:translateX(-50%);padding:6px 10px;font-size:10px;color:#d9e8f8;white-space:nowrap;pointer-events:none;background:#101b2c88;border-radius:9px}
+#viewBtn{position:absolute;z-index:5;right:12px;top:82px;width:42px;height:42px;padding:0;font-size:17px}
+#task{position:absolute;z-index:3;left:10px;top:103px;padding:7px 10px;max-width:60%;font-size:10px;color:#e3edf8;pointer-events:none}
+@media(min-width:700px){#panel{left:auto;right:12px;width:370px;bottom:145px;max-height:55vh}#joystick{width:128px;height:128px}#knob{left:39px;top:39px}#actions{right:18px}#task{max-width:280px}}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="top">
+  <div id="brand" class="glass"><b>PC BUILDING SOCIETY</b><small>ИЖЕВСК · ИСТОРИЯ НАЧИНАЕТСЯ ДОМА</small></div>
+  <div id="wallet" class="glass"><span id="cash">35 000 ₽</span><br><small>ТВОИ ДЕНЬГИ</small></div>
+</div>
+<div id="location" class="glass">Квартира · Ижевск</div>
+<div id="task" class="glass">ЗАДАНИЕ · Поговори с родителями и выйди во двор</div>
+<button id="viewBtn" class="glass" onclick="toggleCamera()">◉</button>
+<div id="joystick"><div id="knob"></div></div>
+<div id="actions">
+  <button class="primary" onclick="showHomeActions()" id="actionBtn">Действие</button>
+  <button onclick="openPhone()">📱 Телефон</button>
+  <button onclick="toggleCamera()">Камера</button>
+</div>
+<div id="hint">Левый круг — движение · Проведи пальцем по сцене — осмотреться</div>
+<div id="panel" class="glass"></div>
+<div id="toast" class="glass"></div>
+<script>
+(function(){
+'use strict';
+const canvas=document.getElementById('scene');
+const gl=canvas.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'});
+if(!gl){toast('На устройстве не удалось запустить WebGL. Проверь аппаратное ускорение браузера.');return;}
+const VERTEX='attribute vec3 aPos;attribute vec3 aNorm;uniform mat4 uModel,uView,uProj;uniform vec3 uScale;uniform float uYaw;varying vec3 vNorm;varying vec3 vWorld;void main(){float c=cos(uYaw),s=sin(uYaw);vec3 p=vec3(c*aPos.x*uScale.x+s*aPos.z*uScale.z,aPos.y*uScale.y,-s*aPos.x*uScale.x+c*aPos.z*uScale.z);vec4 w=uModel*vec4(aPos,1.0);vWorld=w.xyz;vNorm=normalize(vec3(c*aNorm.x/uScale.x+s*aNorm.z/uScale.z,aNorm.y/uScale.y,-s*aNorm.x/uScale.x+c*aNorm.z/uScale.z));gl_Position=uProj*uView*w;}';
+const FRAGMENT='precision mediump float;uniform vec3 uColor,uLight,uEye;uniform float uGlow;varying vec3 vNorm;varying vec3 vWorld;void main(){vec3 n=normalize(vNorm);float dif=max(dot(n,normalize(uLight)),0.0);float hemi=.5+.22*max(n.y,0.0);float light=hemi+.5*dif;vec3 col=uColor*light+uColor*uGlow;float dist=length(vWorld-uEye);float fog=clamp((dist-24.0)/48.0,0.0,.48);col=mix(col,vec3(.39,.49,.59),fog);gl_FragColor=vec4(col,1.0);}';
+function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,VERTEX));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,FRAGMENT));gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+const L={p:gl.getAttribLocation(program,'aPos'),n:gl.getAttribLocation(program,'aNorm'),m:gl.getUniformLocation(program,'uModel'),v:gl.getUniformLocation(program,'uView'),pr:gl.getUniformLocation(program,'uProj'),sc:gl.getUniformLocation(program,'uScale'),yaw:gl.getUniformLocation(program,'uYaw'),col:gl.getUniformLocation(program,'uColor'),light:gl.getUniformLocation(program,'uLight'),eye:gl.getUniformLocation(program,'uEye'),glow:gl.getUniformLocation(program,'uGlow')};
+function mesh(data){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return {buffer:b,count:data.length/6};}
+function cubeMesh(){const d=[];const faces=[
+[[[-.5,-.5,.5],[.5,-.5,.5],[.5,.5,.5],[-.5,.5,.5]],[0,0,1]],
+[[[.5,-.5,-.5],[-.5,-.5,-.5],[-.5,.5,-.5],[.5,.5,-.5]],[0,0,-1]],
+[[[-.5,.5,.5],[.5,.5,.5],[.5,.5,-.5],[-.5,.5,-.5]],[0,1,0]],
+[[[-.5,-.5,-.5],[.5,-.5,-.5],[.5,-.5,.5],[-.5,-.5,.5]],[0,-1,0]],
+[[[.5,-.5,.5],[.5,-.5,-.5],[.5,.5,-.5],[.5,.5,.5]],[1,0,0]],
+[[[-.5,-.5,-.5],[-.5,-.5,.5],[-.5,.5,.5],[-.5,.5,-.5]],[-1,0,0]]
+];faces.forEach(f=>{const q=f[0],n=f[1];[0,1,2,0,2,3].forEach(i=>d.push(q[i][0],q[i][1],q[i][2],n[0],n[1],n[2]));});return mesh(d);}
+function sphereMesh(){const d=[],lat=12,lon=18;for(let y=0;y<lat;y++){const a0=-Math.PI/2+y*Math.PI/lat,a1=-Math.PI/2+(y+1)*Math.PI/lat;for(let x=0;x<lon;x++){const b0=x*2*Math.PI/lon,b1=(x+1)*2*Math.PI/lon;const p=(a,b)=>[Math.cos(a)*Math.cos(b)*.5,Math.sin(a)*.5,Math.cos(a)*Math.sin(b)*.5];const v=[p(a0,b0),p(a1,b0),p(a1,b1),p(a0,b0),p(a1,b1),p(a0,b1)];v.forEach(t=>{const n=[t[0]*2,t[1]*2,t[2]*2];d.push(t[0],t[1],t[2],n[0],n[1],n[2]);});}}return mesh(d);}
+function cylinderMesh(){const d=[],n=20;for(let i=0;i<n;i++){const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;const p=(t,y)=>[Math.cos(t)*.5,y*.5,Math.sin(t)*.5];const p0=p(a,-1),p1=p(b,-1),p2=p(b,1),p3=p(a,1);const n0=[Math.cos(a),0,Math.sin(a)],n1=[Math.cos(b),0,Math.sin(b)];[[p0,n0],[p1,n1],[p2,n1],[p0,n0],[p2,n1],[p3,n0]].forEach(v=>d.push(...v[0],...v[1]));d.push(0,.5,0,0,1,0,...p2,0,1,0,...p3,0,1,0);d.push(0,-.5,0,0,-1,0,...p0,0,-1,0,...p1,0,-1,0);}return mesh(d);}
+const M={box:cubeMesh(),ball:sphereMesh(),tube:cylinderMesh()};
+function bindMesh(m){gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.enableVertexAttribArray(L.p);gl.vertexAttribPointer(L.p,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(L.n);gl.vertexAttribPointer(L.n,3,gl.FLOAT,false,24,12);}
+function identity(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
+function draw(kind,x,y,z,sx,sy,sz,color,rot,glow){const m=M[kind||'box'];let c=Math.cos(rot||0),s=Math.sin(rot||0),a=identity();a[0]=c*sx;a[2]=-s*sx;a[5]=sy;a[8]=s*sz;a[10]=c*sz;a[12]=x;a[13]=y;a[14]=z;gl.uniformMatrix4fv(L.m,false,a);gl.uniform3f(L.sc,sx,sy,sz);gl.uniform1f(L.yaw,rot||0);gl.uniform3f(L.col,color[0],color[1],color[2]);gl.uniform1f(L.glow,glow||0);bindMesh(m);gl.drawArrays(gl.TRIANGLES,0,m.count);}
+function persp(f,asp,n,far){const t=1/Math.tan(f/2),nf=1/(n-far),o=new Float32Array(16);o[0]=t/asp;o[5]=t;o[10]=(far+n)*nf;o[11]=-1;o[14]=2*far*n*nf;return o;}
+function norm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
+function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function lookAt(e,c,u){const z=norm([e[0]-c[0],e[1]-c[1],e[2]-c[2]]),x=norm(cross(u,z)),y=cross(z,x),o=identity();o[0]=x[0];o[1]=y[0];o[2]=z[0];o[4]=x[1];o[5]=y[1];o[6]=z[1];o[8]=x[2];o[9]=y[2];o[10]=z[2];o[12]=-dot(x,e);o[13]=-dot(y,e);o[14]=-dot(z,e);return o;}
+const C={floor:[.48,.46,.40],wall:[.72,.69,.61],wall2:[.60,.63,.64],trim:[.88,.84,.75],wood:[.38,.22,.11],wood2:[.55,.34,.18],sofa:[.15,.25,.35],fabric:[.24,.34,.44],black:[.035,.045,.06],dark:[.10,.12,.15],screen:[.06,.22,.30],blue:[.07,.23,.43],sky:[.40,.56,.67],glass:[.12,.28,.38],white:[.82,.84,.82],cream:[.88,.81,.66],red:[.57,.14,.12],green:[.13,.42,.27],leaf:[.12,.30,.18],metal:[.42,.48,.52],skin:[.78,.53,.36],hair:[.20,.12,.08],pants:[.16,.19,.24],yellow:[.85,.61,.19],road:[.15,.17,.19],line:[.88,.79,.53],concrete:[.46,.48,.47],pink:[.57,.31,.35],glow:[.20,.70,.97]};
+const game={mode:'home',cash:35000,player:{x:0,z:1.15,yaw:0},cameraYaw:0,pitch:.16,third:true,stickX:0,stickY:0,last:0,parts:{cpu:false,ram:false,gpu:false},inventory:[],talkedMom:false,talkedDad:false,questDone:false};
+function box(x,y,z,sx,sy,sz,col,rot){draw('box',x,y,z,sx,sy,sz,col,rot||0,0);}
+function ball(x,y,z,sx,sy,sz,col,rot,glow){draw('ball',x,y,z,sx,sy,sz,col,rot||0,glow||0);}
+function tube(x,y,z,sx,sy,sz,col,rot){draw('tube',x,y,z,sx,sy,sz,col,rot||0,0);}
+function shadow(x,z,sx,sz){ball(x,.018,z,sx,.025,sz,[.10,.11,.12]);}
+function person(x,z,yaw,shirt,trousers,skin,hair,isWoman){shadow(x,z,.72,.48);tube(x,.55,z,.34,.80,.24,trousers,yaw);box(x,1.18,z,.54,.73,.30,shirt,yaw);ball(x,1.82,z,.36,.38,.34,skin);ball(x,1.98,z-.015,.38,.20,.36,hair);if(isWoman){ball(x,1.78,z-.15,.38,.38,.22,hair);}ball(x,1.82,z+.17,.045,.05,.035,skin);tube(x-.37,1.08,z,.12,.62,.12,shirt,yaw);tube(x+.37,1.08,z,.12,.62,.12,shirt,yaw);ball(x-.37,.78,z,.13,.13,.13,skin);ball(x+.37,.78,z,.13,.13,.13,skin);box(x-.15,.22,z,.18,.42,.19,trousers,yaw);box(x+.15,.22,z,.18,.42,.19,trousers,yaw);box(x-.15,.045,z+.04,.25,.09,.38,C.black,yaw);box(x+.15,.045,z+.04,.25,.09,.38,C.black,yaw);}
+function playerModel(){const p=game.player;person(p.x,p.z,p.yaw,[.10,.32,.62],C.pants,C.skin,[.18,.13,.09],false);}
+function sofa(x,z){box(x,.42,z,2.5,.65,.95,C.sofa);box(x,.82,z-.36,2.5,.52,.25,C.sofa);box(x,.65,z-.38,.14,.45,.96,C.fabric);box(x+1.12,.66,z,.22,.5,.90,C.sofa);box(x-1.12,.66,z,.22,.5,.90,C.sofa);box(x-.55,.78,z-.06,.82,.16,.62,C.fabric);box(x+.5,.78,z-.06,.82,.16,.62,C.fabric);}
+function table(x,z){box(x,.76,z,1.65,.12,.95,C.wood2);[-.68,.68].forEach(dx=>[-.34,.34].forEach(dz=>box(x+dx,.38,z+dz,.10,.72,.10,C.wood)));}
+function apartment(){box(0,-.13,0,10,.26,10,C.floor);box(0,2.9,-5,10,5.8,.22,C.wall);box(-5,2.9,0,.22,5.8,10,C.wall2);box(5,2.9,0,.22,5.8,10,C.wall2);box(-3.35,2.9,5,3.3,5.8,.22,C.wall);box(3.35,2.9,5,3.3,5.8,.22,C.wall);box(0,5.5,0,10,.18,10,[.68,.68,.64]);
+box(0,.015,0,5.8,.025,5.0,[.61,.48,.36]); // rug
+// window with frame and curtains
+box(-2.75,3.05,-4.84,2.55,1.65,.05,C.screen);box(-2.75,3.05,-4.78,.10,1.75,.10,C.white);box(-2.75,3.05,-4.75,2.65,.10,.10,C.white);box(-3.98,3.05,-4.68,.20,1.85,.13,C.cream);box(-1.52,3.05,-4.68,.20,1.85,.13,C.cream);box(-2.75,3.05,-4.70,.07,1.65,.12,C.white);
+// entry door with peephole and handle
+box(0,1.55,4.91,1.35,3.1,.12,[.34,.22,.14]);box(.48,1.45,4.82,.07,.07,.04,C.yellow);ball(-.46,2.25,4.80,.07,.07,.05,C.metal);
+// baseboards
+box(0,.12,-4.84,9.5,.20,.10,C.trim);box(-4.84,.12,0,.10,.20,9.5,C.trim);box(4.84,.12,0,.10,.20,9.5,C.trim);
+// sofa and coffee table, TV
+sofa(-2.55,-2.65);table(-.05,-2.1);box(-.05,.95,-2.1,.55,.055,.38,C.black);box(-.05,1.12,-4.72,1.65,1.0,.12,C.black);box(-.05,1.12,-4.63,1.48,.82,.025,C.screen);box(-.05,.55,-4.62,.65,.08,.28,C.black);
+// bookcase and books
+box(4.15,1.45,-1.9,.55,2.8,1.0,C.wood);for(let i=0;i<4;i++){box(4.15,.42+i*.61,-1.35,.52,.06,.10,C.wood2);}for(let i=0;i<5;i++){box(3.98+i*.08,1.55,-2.38,.055,.55,.28,[.20+i*.06,.28,.38]);}
+// kitchen zone, counter, cabinets, fridge
+box(3.15,.85,-4.05,3.1,.95,1.15,C.wood2);box(3.15,1.38,-4.05,3.2,.12,1.22,C.trim);box(3.15,2.15,-4.80,3.0,1.0,.22,C.wood);box(4.25,1.32,-3.15,.45,.12,.34,C.metal);box(4.25,1.39,-3.15,.25,.04,.18,C.metal);box(4.48,1.48,-4.45,.78,2.85,.80,C.white);box(4.48,1.5,-4.02,.04,2.4,.05,C.metal);
+// dining chairs
+table(1.05,.20);box(.10,.48,.48,.12,.9,.12,C.wood);box(2.0,.48,.48,.12,.9,.12,C.wood);
+// ceiling lamp
+tube(0,5.12,-.4,.10,.42,.10,C.metal);ball(0,4.82,-.4,.38,.16,.38,[.96,.79,.43],0,.25);
+// parents
+person(-2.1,-.55,.2,[.68,.26,.26],C.dark,C.skin,[.22,.13,.07],true);
+person(2.0,-.65,-.2,[.22,.30,.38],[.20,.22,.25],C.skin,[.35,.29,.20],false);
+// potted plant
+tube(-4.25,.42,-3.8,.30,.8,.30,C.wood);ball(-4.25,1.2,-3.8,.72,.85,.72,C.leaf);
+}
+function building(x,z,w,d,h,col,front){box(x,h/2,z,w,h,d,col);box(x,h+.18,z,w+.25,.35,d+.25,[.28,.30,.32]);const face=z+(front?d/2+.03:-d/2-.03);for(let f=0;f<Math.floor(h/2.3);f++){box(x,h*.20+f*2.15,face,w*.91,.06,.08,C.trim);for(let j=0;j<Math.max(2,Math.floor(w/1.6));j++){const xx=x-w*.39+j*(w*.78/Math.max(1,Math.floor(w/1.6)-1));box(xx,1.25+f*2.15,face,.72,.95,.07,C.glass);box(xx,1.25+f*2.15,face+.05,.06,.95,.04,C.metal);}}}
+function car(x,z,color,yaw){shadow(x,z,1.55,.88);box(x,.48,z,2.65,.62,1.22,color,yaw);box(x-.08,.91,z,1.55,.48,1.0,color,yaw);box(x-.08,.93,z+.52,1.28,.32,.035,C.glass,yaw);box(x-.08,.93,z-.52,1.28,.32,.035,C.glass,yaw);[-.82,.82].forEach(dx=>[-.61,.61].forEach(dz=>ball(x+dx,.30,z+dz,.48,.48,.20,C.black,yaw)));box(x+1.20,.51,z+.36,.10,.15,.08,C.yellow,yaw);box(x+1.20,.51,z-.36,.10,.15,.08,C.red,yaw);}
+function lamp(x,z){tube(x,2.1,z,.10,4.2,.10,C.metal);box(x+.5,4.1,z,.95,.09,.09,C.metal);ball(x+.95,4.0,z,.20,.20,.20,[.98,.83,.50],0,.32);}
+function tree(x,z){tube(x,.95,z,.30,1.9,.30,[.32,.19,.10]);ball(x,2.45,z,1.8,2.0,1.8,C.leaf);ball(x-.55,2.15,z+.2,1.0,1.1,1.0,[.15,.37,.22]);ball(x+.55,2.3,z-.15,1.05,1.2,1.0,[.18,.40,.22]);}
+function busStop(x,z){box(x,2.25,z,3.7,.18,1.2,C.metal);[-1.7,1.7].forEach(dx=>tube(x+dx,1.2,z,.11,2.3,.11,C.metal));box(x,1.3,z-.05,3.4,1.55,.05,C.glass);box(x,1.9,z,3.9,.08,1.35,C.metal);box(x,0.58,z+.42,2.4,.14,.55,C.wood2);box(x+2.3,1.85,z+.1,.45,1.0,.18,C.blue);box(x+2.3,1.85,z+.21,.34,.65,.04,C.white);}
+function district(){box(0,-.16,0,70,.32,70,[.35,.40,.38]);box(0,-.01,0,7,.05,60,C.road);for(let z=-27;z<30;z+=7){box(0,.025,z, .14,.02,3.0,C.line);}box(-5.1,.03,0,3.2,.08,60,C.concrete);box(5.1,.03,0,3.2,.08,60,C.concrete);
+// sidewalks and curb
+box(-3.65,.12,0,.18,.22,60,C.trim);box(3.65,.12,0,.18,.22,60,C.trim);
+for(let i=-2;i<=2;i++){box(i*.58,.07,3.0,.34,.025,1.5,C.white);}
+// district buildings
+building(-10,-12,9,7,10,[.63,.65,.62],true);building(8,-12,7,7,6,[.65,.56,.43],true);building(-10,14,9,7,9,[.73,.67,.55],false);building(9,14,8,7,11,[.61,.65,.69],false);building(0,-22,8,5,7,[.55,.60,.64],true);
+// entrance to administration
+box(-10,.65,-8.25,2.2,1.3,.3,C.trim);box(-10,2.4,-8.2,5.2,.18,.35,C.yellow);box(-10,1.4,-8.0,1.2,2.6,.15,C.glass);
+box(-10,5.45,-15.65,4.2,.45,.15,C.blue);box(-10,5.45,-15.54,3.85,.22,.03,C.white);
+// local shop signage
+box(8,3.0,-8.35,4.2,.55,.18,C.red);box(8,3.0,-8.22,3.8,.22,.03,C.white);box(8,1.2,-8.28,1.1,2.1,.06,C.glass);
+// parked cars
+car(-2.7,-3.6,[.55,.12,.10],0);car(2.8,5.1,[.16,.23,.43],Math.PI);
+car(-7.3,2.6,[.68,.68,.62],Math.PI/2);
+// bus stop and benches
+busStop(5.7,-1.7);box(5.7,.47,-.1,2.0,.12,.45,C.wood2);[-.85,.85].forEach(dx=>tube(5.7+dx,.24,-.1,.07,.45,.07,C.metal));
+// street lamps and trees
+[-15,-5,7,18].forEach(z=>{lamp(-4.4,z);lamp(4.4,z+2);});
+tree(-6.3,-10);tree(6.6,-14);tree(-6.6,12);tree(6.7,11);tree(-14,2);tree(14,3);
+// garbage bins and pedestrian signs
+box(-4.3,.55,-1.0,.6,1.1,.55,[.16,.32,.22]);box(-4.3,1.14,-1.0,.66,.08,.60,C.dark);
+box(4.3,1.3,6.8,.5,2.6,.16,C.metal);box(4.3,2.4,6.8,.68,.55,.15,C.blue);ball(4.3,2.4,6.88,.20,.20,.04,C.white);
+}
+function frame(t){const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(window.devicePixelRatio||1,1.25),W=Math.max(1,Math.floor(w*dpr)),H=Math.max(1,Math.floor(h*dpr));if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;gl.viewport(0,0,W,H);}
+gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(game.mode==='home'?.24:.42,game.mode==='home'?.31:.53,game.mode==='home'?.40:.62,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+const p=game.player,py=p.yaw,cy=game.cameraYaw;let eye,center;
+if(game.third){eye=[p.x-Math.sin(cy)*4.8,2.55+game.pitch*2,p.z-Math.cos(cy)*4.8];center=[p.x,1.15,p.z];}
+else{eye=[p.x,.98,p.z];center=[p.x+Math.sin(cy)*3,1.0+game.pitch,p.z+Math.cos(cy)*3];}
+gl.uniformMatrix4fv(L.v,false,lookAt(eye,center,[0,1,0]));gl.uniformMatrix4fv(L.pr,false,persp(Math.PI/3,W/H,.1,100));gl.uniform3f(L.light,-.35,.9,.55);gl.uniform3f(L.eye,eye[0],eye[1],eye[2]);
+if(game.mode==='home'){apartment();if(game.third)playerModel();}
+else{district();if(game.third)playerModel();}
+requestAnimationFrame(frame);}
+let prev=0;
+function update(ts){if(!prev)prev=ts;let dt=Math.min(.04,(ts-prev)/1000);prev=ts;const p=game.player,mag=Math.hypot(game.stickX,game.stickY);if(mag>.08){const sx=game.stickX/mag,sy=game.stickY/mag,speed=3.0*dt;const dx=(Math.sin(game.cameraYaw)*sy+Math.cos(game.cameraYaw)*sx)*speed,dz=(Math.cos(game.cameraYaw)*sy-Math.sin(game.cameraYaw)*sx)*speed;let nx=p.x+dx,nz=p.z+dz;if(game.mode==='home'){nx=Math.max(-4.2,Math.min(4.2,nx));nz=Math.max(-3.8,Math.min(4.25,nz));}else{nx=Math.max(-22,Math.min(22,nx));nz=Math.max(-27,Math.min(27,nz));}p.x=nx;p.z=nz;p.yaw=Math.atan2(dx,dz);}requestAnimationFrame(update);}
+requestAnimationFrame(frame);requestAnimationFrame(update);
+let dragging=false,lastX=0,lastY=0;
+canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!dragging)return;let dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;game.cameraYaw-=dx*.006;game.cameraYaw=Math.max(-100,Math.min(100,game.cameraYaw));game.pitch=Math.max(-.05,Math.min(.62,game.pitch+dy*.004));});
+canvas.addEventListener('pointerup',()=>dragging=false);canvas.addEventListener('pointercancel',()=>dragging=false);
+const stick=document.getElementById('joystick'),knob=document.getElementById('knob');let stickActive=false;
+stick.addEventListener('pointerdown',e=>{stickActive=true;stick.setPointerCapture(e.pointerId);moveStick(e);});
+stick.addEventListener('pointermove',e=>{if(stickActive)moveStick(e);});stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+function moveStick(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,max=38,len=Math.hypot(dx,dy),k=len>max?max/len:1;game.stickX=dx*k/max;game.stickY=-dy*k/max;knob.style.transform='translate('+dx*k+'px,'+dy*k+'px)';}
+function resetStick(){stickActive=false;game.stickX=0;game.stickY=0;knob.style.transform='translate(0,0)';}
+window.toggleCamera=function(){game.third=!game.third;toast(game.third?'Камера от третьего лица':'Камера от первого лица');};
+function panel(html){const p=document.getElementById('panel');p.innerHTML=html;p.classList.add('show');}
+function hidePanel(){document.getElementById('panel').classList.remove('show');}
+function toast(text){const e=document.getElementById('toast');e.textContent=text;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',2600);}
+function locationText(){document.getElementById('location').textContent=game.mode==='home'?'Квартира · Ижевск':'Административный район · Ижевск';document.getElementById('task').textContent=game.mode==='home'?'ЗАДАНИЕ · Поговори с родителями и выйди во двор':'ЗАДАНИЕ · Осмотрись в Административном районе';document.getElementById('actionBtn').textContent=game.mode==='home'?'Действие':'Район';}
+function cashText(){document.getElementById('cash').textContent=game.cash.toLocaleString('ru-RU')+' ₽';}
+window.showHomeActions=function(){if(game.mode==='home'){panel('<h2>🏠 Квартира — утро</h2><p>Ты проснулся дома. Родители уже на кухне. Сегодня можно начать путь к собственной компьютерной мастерской.</p><div class="panelrow"><div><b>Мама</b><div class="desc">«Сначала позавтракай, потом по делам»</div></div><button onclick="talkMom()">Поговорить</button></div><div class="panelrow"><div><b>Папа</b><div class="desc">«Не покупай видеокарту без проверки»</div></div><button onclick="talkDad()">Поговорить</button></div><div class="panelrow"><div><b>Входная дверь</b><div class="desc">Выйти во двор и исследовать район</div></div><button class="primary" onclick="goOutside()">Выйти</button></div>');}else{panel('<h2>🏙️ Административный район</h2><p>Здесь начинаются первые дела: магазины, остановки, жилые дома и местные мастерские.</p><div class="panelrow"><div><b>Осмотреть район</b><div class="desc">Пройдись по улице на виртуальном джойстике.</div></div><button onclick="hidePanel()">Понятно</button></div><div class="panelrow"><div><b>Аэропорт</b><div class="desc">Откроется в одном из следующих обновлений.</div></div><button disabled>Позже</button></div><div class="panelrow"><div><b>Домой</b><div class="desc">Вернуться к родителям.</div></div><button class="primary" onclick="goHome()">Домой</button></div>');}};
+window.talkMom=function(){game.talkedMom=true;toast('Мама: «Сынок, возьми куртку. И не трать все деньги на железки!»');};
+window.talkDad=function(){game.talkedDad=true;toast('Папа: «На б/у рынке торгуйся. Но сначала проверяй комплектующие»');};
+window.goOutside=function(){game.mode='district';game.player.x=0;game.player.z=7;game.player.yaw=Math.PI;game.cameraYaw=Math.PI;hidePanel();locationText();toast('Ты вышел из дома. Добро пожаловать в Административный район!');};
+window.goHome=function(){game.mode='home';game.player.x=0;game.player.z=1.1;game.player.yaw=0;game.cameraYaw=0;hidePanel();locationText();toast('Ты вернулся домой. Родители на месте.');};
+window.openPhone=function(){panel('<h2>📱 Телефон</h2><p>Твой телефон — главный помощник в начале карьеры.</p><div class="panelrow"><div><b>Елда</b><div class="desc">Б/у комплектующие, объявления и торг.</div></div><button onclick="openMarket()">Открыть</button></div><div class="panelrow"><div><b>Озонка</b><div class="desc">Новые детали и расходники.</div></div><button onclick="openShop()">Открыть</button></div><div class="panelrow"><div><b>Карта города</b><div class="desc">Сейчас доступен Административный район.</div></div><button onclick="showHomeActions()">Карта</button></div>');};
+function buy(name,cost){if(game.cash<cost){toast('Не хватает денег. Пока придётся копить.');return;}game.cash-=cost;game.inventory.push(name);cashText();toast('Куплено: '+name);}
+window.openMarket=function(){panel('<h2>📱 Елда — объявления</h2><div class="panelrow"><div><b>GTX 1660 SUPER</b><div class="desc">12 000 ₽ · «Не майнила, мамой клянусь»</div></div><button onclick="marketBuy()">Купить</button></div><div class="panelrow"><div><b>DDR4 16 GB</b><div class="desc">4 000 ₽ · «Иногда забывает»</div></div><button onclick="ramBuy()">Купить</button></div><div class="panelrow"><div><b>RTX 4090</b><div class="desc">120 000 ₽ · царапины, гарантии нет</div></div><button class="gold" onclick="toast(\\'Ты предложил 90к. Продавец: «За такие деньги только коробку покажу!»\\')">Торг 90к</button></div><p>В инвентаре: '+(game.inventory.length?game.inventory.join(', '):'пока пусто')+'</p>');};
+window.marketBuy=function(){buy('GTX 1660 SUPER',12000);};window.ramBuy=function(){buy('DDR4 16 GB',4000);};
+window.openShop=function(){panel('<h2>🛒 Озонка — новые комплектующие</h2><div class="panelrow"><div><b>SSD 1 TB</b><div class="desc">7 500 ₽</div></div><button onclick="ssdBuy()">Купить</button></div><div class="panelrow"><div><b>Блок питания 650W</b><div class="desc">6 000 ₽</div></div><button onclick="psuBuy()">Купить</button></div><div class="panelrow"><div><b>Корпус с RGB</b><div class="desc">5 500 ₽</div></div><button onclick="caseBuy()">Купить</button></div>');};
+window.ssdBuy=function(){buy('SSD 1 TB',7500);};window.psuBuy=function(){buy('Блок питания 650W',6000);};window.caseBuy=function(){buy('Корпус RGB',5500);};
+locationText();cashText();
+window.addEventListener('resize',()=>{canvas.width=0;});
+})();
+</script>
+</body>
+</html>
