@@ -104,24 +104,33 @@ function tube(x,y,z,sx,sy,sz,col,rot){draw('tube',x,y,z,sx,sy,sz,col,rot||0,0);}
 function shadow(x,z,sx,sz){ball(x,.018,z,sx,.025,sz,[.10,.11,.12]);}
 function person(x,z,yaw,shirt,trousers,skin,hair,isWoman,phase,amount){
  const walk=amount||0,ph=phase===undefined?game.animTime*1.8:phase;
- const step=Math.sin(ph)*.20*walk,lift=Math.max(0,Math.cos(ph))*.07*walk;
- const bob=Math.abs(Math.sin(ph))*.055*walk+Math.sin(game.animTime*2.1+x+z)*.012;
- const sideX=Math.cos(yaw),sideZ=-Math.sin(yaw),forwardX=Math.sin(yaw),forwardZ=Math.cos(yaw),armSwing=Math.sin(ph+Math.PI)*.17*walk;
+ const wave=Math.sin(ph),stride=wave*.22*walk;
+ const liftL=Math.max(0,Math.cos(ph))*.095*walk,liftR=Math.max(0,-Math.cos(ph))*.095*walk;
+ const bob=Math.abs(wave)*.06*walk+Math.sin(game.animTime*2.1+x+z)*.012;
+ const sway=wave*.035*walk,turn=Math.sin(ph)*.035*walk;
+ const sideX=Math.cos(yaw),sideZ=-Math.sin(yaw),forwardX=Math.sin(yaw),forwardZ=Math.cos(yaw);
+ const armL=Math.sin(ph+Math.PI)*.22*walk,armR=-armL;
+ const armLiftL=Math.max(0,Math.sin(ph+Math.PI/2))*.045*walk,armLiftR=Math.max(0,Math.sin(ph-Math.PI/2))*.045*walk;
+ const bx=x+sideX*sway,bz=z+sideZ*sway,bodyYaw=yaw+turn;
  shadow(x,z,.72,.48);
- tube(x,.55,z,.34,.80,.24,trousers,yaw);
- box(x,1.18+bob,z,.54,.73,.30,shirt,yaw);
- ball(x,1.82+bob,z,.36,.38,.34,skin);
- ball(x,1.98+bob,z-.015,.38,.20,.36,hair);
- if(isWoman)ball(x,1.78+bob,z-.15,.38,.38,.22,hair);
- ball(x,1.82+bob,z+.17,.045,.05,.035,skin);
- tube(x-.37*sideX+forwardX*armSwing,1.08+bob,z-.37*sideZ+forwardZ*armSwing,.12,.62,.12,shirt,yaw);
- tube(x+.37*sideX-forwardX*armSwing,1.08+bob,z+.37*sideZ-forwardZ*armSwing,.12,.62,.12,shirt,yaw);
- ball(x-.37*sideX+forwardX*armSwing,.78+bob,z-.37*sideZ+forwardZ*armSwing,.13,.13,.13,skin);
- ball(x+.37*sideX-forwardX*armSwing,.78+bob,z+.37*sideZ-forwardZ*armSwing,.13,.13,.13,skin);
- box(x-.15*sideX+forwardX*step,.22+lift,z-.15*sideZ+forwardZ*step,.18,.42,.19,trousers,yaw);
- box(x+.15*sideX-forwardX*step,.22+Math.max(0,-Math.cos(ph))*.07*walk,z+.15*sideZ-forwardZ*step,.18,.42,.19,trousers,yaw);
- box(x-.15*sideX+forwardX*step,.045+lift,z-.15*sideZ+forwardZ*step+.04,.25,.09,.38,C.black,yaw);
- box(x+.15*sideX-forwardX*step,.045+Math.max(0,-Math.cos(ph))*.07*walk,z+.15*sideZ-forwardZ*step+.04,.25,.09,.38,C.black,yaw);
+ tube(bx,.55,bz,.34,.80,.24,trousers,bodyYaw);
+ box(bx,1.18+bob,bz,.54,.73,.30,shirt,bodyYaw);
+ ball(bx+sideX*sway*.45,1.82+bob,bz+sideZ*sway*.45,.36,.38,.34,skin);
+ ball(bx+sideX*sway*.45,1.98+bob,bz+sideZ*sway*.45-.015,.38,.20,.36,hair);
+ if(isWoman)ball(bx+sideX*sway*.45,1.78+bob,bz+sideZ*sway*.45-.15,.38,.38,.22,hair);
+ ball(bx+sideX*sway*.45,1.82+bob,bz+sideZ*sway*.45+.17,.045,.05,.035,skin);
+ const lx=bx-.37*sideX+forwardX*armL, lz=bz-.37*sideZ+forwardZ*armL;
+ const rx=bx+.37*sideX+forwardX*armR, rz=bz+.37*sideZ+forwardZ*armR;
+ tube(lx,1.08+bob+armLiftL,lz,.12,.62,.12,shirt,bodyYaw+armL*.55);
+ tube(rx,1.08+bob+armLiftR,rz,.12,.62,.12,shirt,bodyYaw+armR*.55);
+ ball(lx,.78+bob+armLiftL,lz,.13,.13,.13,skin);
+ ball(rx,.78+bob+armLiftR,rz,.13,.13,.13,skin);
+ const lfx=bx-.15*sideX+forwardX*stride,lfz=bz-.15*sideZ+forwardZ*stride;
+ const rfx=bx+.15*sideX-forwardX*stride,rfz=bz+.15*sideZ-forwardZ*stride;
+ box(lfx,.22+liftL,lfz,.18,.42,.19,trousers,bodyYaw);
+ box(rfx,.22+liftR,rfz,.18,.42,.19,trousers,bodyYaw);
+ box(lfx,.045+liftL,lfz+.04,.25,.09,.38,C.black,bodyYaw);
+ box(rfx,.045+liftR,rfz+.04,.25,.09,.38,C.black,bodyYaw);
 }
 function playerModel(){const p=game.player;person(p.x,p.z,p.yaw,[.10,.32,.62],C.pants,C.skin,[.18,.13,.09],false,game.walkPhase,game.walkAmount);}
 function sofa(x,z){box(x,.42,z,2.5,.65,.95,C.sofa);box(x,.82,z-.36,2.5,.52,.25,C.sofa);box(x,.65,z-.38,.14,.45,.96,C.fabric);box(x+1.12,.66,z,.22,.5,.90,C.sofa);box(x-1.12,.66,z,.22,.5,.90,C.sofa);box(x-.55,.78,z-.06,.82,.16,.62,C.fabric);box(x+.5,.78,z-.06,.82,.16,.62,C.fabric);}
