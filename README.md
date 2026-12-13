@@ -10,6 +10,10 @@ The main game scene is in `game/index.html`. It uses lightweight WebGL rendered 
 
 The uploaded reference archive contained 18 JPG photos of the apartment (including a duplicate hallway angle). The current apartment scene was rebuilt from the visible room details: warm patterned wallpaper, laminate floor, balcony window with peach curtains, dark-blue star-pattern bed cover, wooden wardrobe/display cabinet, desk and PC setup, compact kitchen corner. People and children's toys from the photographs are not reproduced in the game. Mom and Dad remain separate fictional game NPCs for the opening story. No exterior district photos were found in this archive, so the Administrative District remains a separate blockout until its reference photos are supplied.
 
+### Administrative District reference update
+
+The second uploaded archive contains six night-time winter photos. The outdoor blockout was rebuilt around the visible reference cues: a long illuminated road, broad junction and marked crossing, snow-covered verges and sidewalks, bare roadside trees, utility cables, a large many-windowed institutional building to the left, distant residential towers to the right, a pale two-storey building across the junction, small stop-side structures, a glass bus shelter, streetlights and parked cars. The district is represented as a winter evening rather than the earlier generic daytime street. It is still a geometric blockout; exact surveyed dimensions and photogrammetry assets are not present in the archive.
+
 ### World plan
 
 1. **Starting apartment — current scene:** player starts at home with parents. The apartment contains a living room, kitchen, furniture and family NPCs. Players can talk to Mom and Dad.
