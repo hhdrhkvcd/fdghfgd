@@ -25,7 +25,7 @@ The second uploaded archive contains six night-time winter photos. The outdoor b
 ### World plan
 
 1. **Starting apartment — current scene:** player starts at home with parents. The apartment contains a living room, kitchen, furniture and family NPCs. Players can talk to Mom and Dad.
-2. **Administrative District — current outdoor scene:** road, sidewalks, apartment buildings, district administration building, local shop, bus stop, cars, trees and streetlights. The player can walk around using the touch joystick.
+2. **Administrative District — current outdoor scene:** road, sidewalks, apartment buildings, district administration building, local shop, bus stop, cars, trees and streetlights. The player can walk around using the touch joystick. The district has been expanded with additional roads and residential blocks, plus the fictional supermarket chains Четвёрка, Гагнит (black-green), and Красное & Белое.
 3. **Airport — planned expansion:** not included yet; it will be added after the apartment and first district are polished.
 
 ### Current controls
@@ -39,6 +39,7 @@ The second uploaded archive contains six night-time winter photos. The outdoor b
 ### Project files
 
 - `game/index.html` — primary game scene and gameplay prototype.
+- `game/assets/material_atlas.svg` — 16-tile material atlas used by the WebGL renderer.
 - `game/assets/material_atlas.svg` — 16-tile material atlas loaded by the WebGL renderer.
 - `PC_Building_Society_3D_Android_Project.zip` — Android wrapper project used later to package the game as an APK.
 - `.github/workflows/build-apk.yml` — cloud APK packaging workflow. It copies the current HTML scene and the complete `game/assets/` folder into the Android wrapper before building.
