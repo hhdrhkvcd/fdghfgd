@@ -6,6 +6,10 @@
 
 The main game scene is in `game/index.html`. It uses lightweight WebGL rendered locally on the device, with no external 3D library or network requests at runtime.
 
+### Apartment reference update
+
+The uploaded reference archive contained 18 JPG photos of the apartment (including a duplicate hallway angle). The current apartment scene was rebuilt from the visible room details: warm patterned wallpaper, laminate floor, balcony window with peach curtains, dark-blue star-pattern bed cover, wooden wardrobe/display cabinet, desk and PC setup, compact kitchen corner. People and children's toys from the photographs are not reproduced in the game. Mom and Dad remain separate fictional game NPCs for the opening story. No exterior district photos were found in this archive, so the Administrative District remains a separate blockout until its reference photos are supplied.
+
 ### World plan
 
 1. **Starting apartment — current scene:** player starts at home with parents. The apartment contains a living room, kitchen, furniture and family NPCs. Players can talk to Mom and Dad.
