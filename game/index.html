@@ -56,7 +56,7 @@ const canvas=document.getElementById('scene');
 const gl=canvas.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'});
 if(!gl){toast('На устройстве не удалось запустить WebGL. Проверь аппаратное ускорение браузера.');return;}
 const VERTEX='attribute vec3 aPos;attribute vec3 aNorm;uniform mat4 uModel,uView,uProj;uniform vec3 uScale;uniform float uYaw;varying vec3 vNorm;varying vec3 vWorld;void main(){float c=cos(uYaw),s=sin(uYaw);vec3 p=vec3(c*aPos.x*uScale.x+s*aPos.z*uScale.z,aPos.y*uScale.y,-s*aPos.x*uScale.x+c*aPos.z*uScale.z);vec4 w=uModel*vec4(aPos,1.0);vWorld=w.xyz;vNorm=normalize(vec3(c*aNorm.x/uScale.x+s*aNorm.z/uScale.z,aNorm.y/uScale.y,-s*aNorm.x/uScale.x+c*aNorm.z/uScale.z));gl_Position=uProj*uView*w;}';
-const FRAGMENT='precision mediump float;uniform vec3 uColor,uLight,uEye,uFogColor;uniform float uGlow;varying vec3 vNorm;varying vec3 vWorld;float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}void main(){vec3 n=normalize(vNorm);vec3 l=normalize(uLight);vec3 v=normalize(uEye-vWorld);float dif=max(dot(n,l),0.0);float hemi=.40+.27*max(n.y,0.0);float spec=pow(max(dot(reflect(-l,n),v),0.0),24.0)*.10;float grain=hash(floor(vWorld*vec3(3.0,8.0,3.0)))-.5;float lum=dot(uColor,vec3(.299,.587,.114));float snowMask=smoothstep(.66,.88,lum);float roadMask=1.0-smoothstep(.13,.34,lum);vec3 col=uColor*(hemi+.58*dif);col+=vec3(spec);col*=1.0+grain*(.025+roadMask*.075);col+=uColor*uGlow;float snowFleck=step(.965,hash(floor(vWorld*vec3(13.0,4.0,13.0))));col+=vec3(.12,.14,.16)*snowMask*snowFleck*.20;float dist=length(vWorld-uEye);float fog=clamp((dist-27.0)/62.0,0.0,.78);col=mix(col,uFogColor,fog);gl_FragColor=vec4(col,1.0);}';
+const FRAGMENT='precision mediump float;uniform vec3 uColor,uLight,uEye,uFogColor;uniform float uGlow;varying vec3 vNorm;varying vec3 vWorld;float hash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}void main(){vec3 n=normalize(vNorm);vec3 l=normalize(uLight);vec3 v=normalize(uEye-vWorld);float dif=max(dot(n,l),0.0);float hemi=.40+.27*max(n.y,0.0);float spec=pow(max(dot(reflect(-l,n),v),0.0),24.0)*.10;float grain=hash(floor(vWorld*vec3(3.0,8.0,3.0)))-.5;float lum=dot(uColor,vec3(.299,.587,.114));float roadMask=1.0-smoothstep(.13,.34,lum);vec3 col=uColor*(hemi+.58*dif);col+=vec3(spec);col*=1.0+grain*(.025+roadMask*.075);col+=uColor*uGlow;float dist=length(vWorld-uEye);float fog=clamp((dist-27.0)/62.0,0.0,.78);col=mix(col,uFogColor,fog);gl_FragColor=vec4(col,1.0);}';
 function compile(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
 const program=gl.createProgram();gl.attachShader(program,compile(gl.VERTEX_SHADER,VERTEX));gl.attachShader(program,compile(gl.FRAGMENT_SHADER,FRAGMENT));gl.linkProgram(program);
 if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
@@ -226,15 +226,20 @@ function lamp(x,z){tube(x,2.1,z,.10,4.2,.10,C.metal);box(x+.5,4.1,z,.95,.09,.09,
 function tree(x,z){tube(x,.95,z,.30,1.9,.30,[.32,.19,.10]);ball(x,2.45,z,1.8,2.0,1.8,C.leaf);ball(x-.55,2.15,z+.2,1.0,1.1,1.0,[.15,.37,.22]);ball(x+.55,2.3,z-.15,1.05,1.2,1.0,[.18,.40,.22]);}
 function busStop(x,z){box(x,2.25,z,3.7,.18,1.2,C.metal);[-1.7,1.7].forEach(dx=>tube(x+dx,1.2,z,.11,2.3,.11,C.metal));box(x,1.3,z-.05,3.4,1.55,.05,C.glass);box(x,1.9,z,3.9,.08,1.35,C.metal);box(x,0.58,z+.42,2.4,.14,.55,C.wood2);box(x+2.3,1.85,z+.1,.45,1.0,.18,C.blue);box(x+2.3,1.85,z+.21,.34,.65,.04,C.white);}
 function district(){
- // Stylized winter-night district layout adapted from the user's submitted map.
+ // Clear-season district layout adapted from the user's submitted map.
  // Coordinates are compressed to fit the mobile walking scene.
- const snow=[.68,.73,.78], snow2=[.82,.85,.87], asphalt=[.10,.13,.17];
- const curb=[.43,.49,.55], concrete=[.39,.43,.47], warm=[.95,.58,.25];
+ const grass=[.20,.34,.17], grass2=[.27,.42,.21], roof=[.34,.37,.38], asphalt=[.12,.14,.16];
+ const concrete=[.48,.49,.47], warm=[.95,.58,.25];
  const glass=[.055,.11,.16], wall=[.48,.49,.47], panel=[.39,.43,.48];
  const road=(x,z,w,d)=>box(x,.015,z,w,.08,d,asphalt);
  const sidewalk=(x,z,w,d)=>box(x,.07,z,w,.18,d,concrete);
- // Snowy ground and four principal roads from the supplied district scheme.
- box(0,-.22,0,112,.40,112,[.45,.52,.59]);
+ // Grass-covered terrain and four principal roads from the supplied district scheme.
+ box(0,-.22,0,112,.40,112,[.27,.34,.24]);
+ // Courtyard lawns and planted strips.
+ box(-9,.012,0,7.8,.055,88,grass);
+ box(10,.012,-1,6.8,.055,80,grass);
+ box(-10,.012,27,17,.055,12,grass2);
+ box(13,.012,27,14,.055,12,grass);
  road(0,0,5.2,104);                 // Ordzhonikidze axis
  road(0,-10.0,94,3.8);              // Promyshlennaya
  road(0,23.75,94,3.8);              // southern cross street
@@ -247,18 +252,18 @@ function district(){
    box(-.8,.064,z,.055,.012,3.2,[.31,.36,.41]);
    box(.8,.064,z,.055,.012,3.2,[.31,.36,.41]);
  }
- for(let i=-3;i<=3;i++) box(i*.55,.07,-7.0,.30,.025,1.2,snow2);
- // Snow banks along road edges.
- for(let z=-48;z<49;z+=5){
-   ball(-4.2,.18,z,.50,.20,.75,snow);
-   ball(4.2,.18,z+1,.50,.20,.75,snow);
+ for(let i=-3;i<=3;i++) box(i*.55,.07,-7.0,.30,.025,1.2,[.84,.84,.80]);
+ // Neat grass verges instead of snow banks.
+ for(let z=-48;z<49;z+=8){
+   box(-4.25,.04,z,1.05,.08,5.6,grass);
+   box(4.25,.04,z+2,1.05,.08,5.6,grass);
  }
  // Reusable low-poly building with facade windows and snow-covered roof.
  function block(name,x,z,w,h,d,color,rows,cols){
-   // Main shell, parapet and snow-covered roof.
+   // Main shell, parapet and dark flat roof with utility details.
    box(x,h/2,z,w,h,d,color);
    box(x,h+.10,z,w+.18,.20,d+.18,[.31,.34,.37]);
-   box(x,h+.22,z,w+.35,.10,d+.35,snow2);
+   box(x,h+.22,z,w+.35,.10,d+.35,roof);
    // Front and rear elevations: recessed glazing, pale frames and floor bands.
    const faces=[z+d/2+.055,z-d/2-.055];
    const floorStep=h/Math.max(1,rows);
@@ -342,7 +347,7 @@ function district(){
      box(x,2.08,z,2.18,.18,2.18,[.24,.18,.15]);
      box(x,1.0,z+1.04,.45,.75,.05,[.10,.16,.20]);
      box(x-.55,1.15,z+1.05,.42,.48,.05,[.13,.22,.28]);
-     box(x,2.22,z,2.35,.10,2.35,snow2);
+     box(x,2.22,z,2.35,.10,2.35,[.29,.22,.18]);
    }
  }
  // Compact garage cooperative rows.
@@ -351,7 +356,7 @@ function district(){
      const x=13+row*3.0,z=12+col*2.7;
      box(x,1.0,z,2.2,2.0,2.25,[.30,.35,.40]);
      box(x,1.0,z+1.16,1.65,1.55,.06,[.17,.22,.27]);
-     box(x,2.08,z,2.35,.12,2.4,snow2);
+     box(x,2.08,z,2.35,.12,2.4,[.28,.31,.33]);
    }
  }
  // Winter bus stop and a lit roadside kiosk.
@@ -361,27 +366,31 @@ function district(){
  car(-1.9,-4.8,[.58,.12,.10],0);
  car(1.7,9.8,[.16,.23,.34],Math.PI);
  car(-8.0,4.2,[.62,.64,.66],Math.PI/2);
- // Snow on cars, roadside trees and warm street lamps.
- box(-1.9,1.22,-4.8,1.3,.07,.68,snow2);
- box(1.7,1.22,9.8,1.3,.07,.68,snow2);
- function winterTree(x,z){
-   tube(x,1.35,z,.18,2.7,.18,[.20,.18,.16]);
-   for(let i=0;i<4;i++){
-     const y=1.5+i*.38,span=.7+i*.22;
-     box(x-span*.45,y,z,.06,.06,span,[.23,.21,.19],.30);
-     box(x+span*.45,y+.12,z,.06,.06,span,[.23,.21,.19],-.30);
-   }
-   ball(x,.14,z,.65,.20,.65,snow2);
+ // Leafy street trees, low shrubs and warm street lamps.
+ function summerTree(x,z,scale){
+   const k=scale||1;
+   tube(x,.95*k,z,.24*k,1.9*k,.24*k,[.31,.20,.12]);
+   ball(x,2.25*k,z,1.55*k,1.75*k,1.55*k,[.13,.34,.17]);
+   ball(x-.48*k,2.10*k,z+.18*k,.95*k,1.05*k,.95*k,[.18,.40,.20]);
+   ball(x+.50*k,2.18*k,z-.14*k,1.02*k,1.12*k,.98*k,[.22,.43,.21]);
+   ball(x,2.72*k,z+.05*k,.90*k,.82*k,.90*k,[.15,.37,.18]);
  }
- [-16,-10,-3,7,17,27,37].forEach(z=>winterTree(-4.7,z));
- [-20,-8,5,18,30].forEach(z=>winterTree(4.7,z));
- function winterStreetLamp(x,z){
+ function shrub(x,z){
+   ball(x,.48,z,1.05,.72,.72,[.16,.35,.17]);
+   ball(x-.35,.42,z+.12,.65,.52,.58,[.21,.41,.19]);
+   ball(x+.36,.43,z-.10,.66,.55,.60,[.18,.38,.17]);
+ }
+ [-16,-10,-3,7,17,27,37].forEach((z,i)=>summerTree(-5.3,z,.82+(i%2)*.12));
+ [-20,-8,5,18,30].forEach((z,i)=>summerTree(5.3,z,.84+(i%2)*.10));
+ [-11,-4,4,12,20].forEach(z=>shrub(-8.8,z));
+ [-18,-8,3,14].forEach(z=>shrub(9.8,z));
+ function summerStreetLamp(x,z){
    tube(x,2.5,z,.09,5,.09,[.20,.23,.26]);
    box(x+.4,4.9,z,.8,.07,.07,[.24,.27,.29]);
    ball(x+.8,4.8,z,.18,.15,.18,[1,.68,.32],0,.55);
  }
- [-35,-22,-9,4,17,30,43].forEach(z=>winterStreetLamp(-4.0,z));
- [-28,-15,-2,11,24,37].forEach(z=>winterStreetLamp(4.0,z));
+ [-35,-22,-9,4,17,30,43].forEach(z=>summerStreetLamp(-4.0,z));
+ [-28,-15,-2,11,24,37].forEach(z=>summerStreetLamp(4.0,z));
  // Utility poles and overhead lines.
  [-25,-5,15,35].forEach(z=>{
    tube(-5.4,3.0,z,.08,6,.08,[.22,.23,.24]);
@@ -390,8 +399,8 @@ function district(){
  for(let z=-25;z<=35;z+=20) box(0,5.9,z,10.8,.025,.025,[.17,.18,.19]);
  // Pedestrian crossings at the two main intersections.
  [-3,-2,-1,0,1,2,3].forEach(i=>{
-   box(i*.52,.075,-7.0,.31,.025,1.15,snow2);
-   box(i*.52,.075,20.7,.31,.025,1.15,snow2);
+   box(i*.52,.075,-7.0,.31,.025,1.15,[.86,.85,.78]);
+   box(i*.52,.075,20.7,.31,.025,1.15,[.86,.85,.78]);
  });
  // Lane dashes and turn guides on the main avenue.
  for(let z=-46;z<47;z+=8){
@@ -419,21 +428,25 @@ function district(){
    tube(x,.52,19.65,.045,1.04,.045,[.42,.46,.47]);
    if(i<12) box(x+.46,.88,19.65,.92,.045,.045,[.49,.52,.52]);
  }
- // Snow heaps and footprints beside the sidewalks.
- for(let z=-42;z<45;z+=9){
-   ball(-5.0,.16,z,.62,.22,.82,snow2);
-   ball(5.05,.15,z+3,.60,.20,.72,snow2);
+ // Courtyard planting beds, clean paving and grass borders.
+ for(let z=-40;z<42;z+=16){
+   box(-8.0,.08,z,2.8,.16,4.8,[.34,.36,.32]);
+   box(-8.0,.17,z,2.5,.05,4.5,[.19,.33,.16]);
+   shrub(-8.0,z);
+   box(8.7,.08,z+5,2.4,.16,4.2,[.34,.36,.32]);
+   box(8.7,.17,z+5,2.15,.05,3.9,[.19,.33,.16]);
+   shrub(8.7,z+5);
  }
  // Two residents make the district feel inhabited.
  person(3.0,10.8,Math.PI,[.22,.29,.38],C.pants,C.skin,[.20,.14,.10],false);
  person(-3.0,-2.8,0,[.48,.28,.18],C.pants,C.skin,[.30,.20,.12],true);
 }
 function frame(t){const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(window.devicePixelRatio||1,1.25),W=Math.max(1,Math.floor(w*dpr)),H=Math.max(1,Math.floor(h*dpr));if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;gl.viewport(0,0,W,H);}
-gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(game.mode==='home'?.22:.025,game.mode==='home'?.29:.045,game.mode==='home'?.38:.085,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(game.mode==='home'?.43:.43,game.mode==='home'?.62:.65,game.mode==='home'?.78:.84,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 const p=game.player,py=p.yaw,cy=game.cameraYaw;let eye,center;
 if(game.third){eye=[p.x-Math.sin(cy)*game.cameraDistance,2.55+game.pitch*2,p.z-Math.cos(cy)*game.cameraDistance];center=[p.x,1.15,p.z];}
 else{eye=[p.x,.98,p.z];center=[p.x+Math.sin(cy)*3,1.0+game.pitch,p.z+Math.cos(cy)*3];}
-gl.uniformMatrix4fv(L.v,false,lookAt(eye,center,[0,1,0]));gl.uniformMatrix4fv(L.pr,false,persp(Math.PI/3,W/H,.1,100));gl.uniform3f(L.light,-.35,.9,.55);gl.uniform3f(L.eye,eye[0],eye[1],eye[2]);gl.uniform3f(L.fog,game.mode==='home'?.24:.085,game.mode==='home'?.31:.125,game.mode==='home'?.40:.18);
+gl.uniformMatrix4fv(L.v,false,lookAt(eye,center,[0,1,0]));gl.uniformMatrix4fv(L.pr,false,persp(Math.PI/3,W/H,.1,100));gl.uniform3f(L.light,-.48,.88,.36);gl.uniform3f(L.eye,eye[0],eye[1],eye[2]);gl.uniform3f(L.fog,game.mode==='home'?.48:.45,game.mode==='home'?.62:.66,game.mode==='home'?.76:.82);
 if(game.mode==='home'){apartment();if(game.third)playerModel();}
 else{district();if(game.third)playerModel();}
 requestAnimationFrame(frame);}
@@ -498,9 +511,9 @@ window.toggleCamera=function(){game.third=!game.third;toast(game.third?'Каме
 function panel(html){const p=document.getElementById('panel');p.innerHTML=html;p.classList.add('show');}
 function hidePanel(){document.getElementById('panel').classList.remove('show');}
 function toast(text){const e=document.getElementById('toast');e.textContent=text;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',2600);}
-function locationText(){document.getElementById('location').textContent=game.mode==='home'?'Квартира · Ижевск':'Административный район · ул. Орджоникидзе';document.getElementById('task').textContent=game.mode==='home'?'ЗАДАНИЕ · Поговори с родителями и выйди во двор':'ЗАДАНИЕ · Осмотрись на улице Орджоникидзе';document.getElementById('actionBtn').textContent=game.mode==='home'?'Действие':'Район';}
+function locationText(){document.getElementById('location').textContent=game.mode==='home'?'Квартира · Ижевск':'Административный район · ул. Орджоникидзе';document.getElementById('task').textContent=game.mode==='home'?'ЗАДАНИЕ · Поговори с родителями и выйди во двор':'ЗАДАНИЕ · Осмотрись в районе и найди мастерскую';document.getElementById('actionBtn').textContent=game.mode==='home'?'Действие':'Район';}
 function cashText(){document.getElementById('cash').textContent=game.cash.toLocaleString('ru-RU')+' ₽';}
-window.showHomeActions=function(){if(game.mode==='home'){panel('<h2>🏠 Квартира — утро</h2><p>Ты проснулся дома. Родители уже на кухне. Сегодня можно начать путь к собственной компьютерной мастерской.</p><div class="panelrow"><div><b>Мама</b><div class="desc">«Сначала позавтракай, потом по делам»</div></div><button onclick="talkMom()">Поговорить</button></div><div class="panelrow"><div><b>Папа</b><div class="desc">«Не покупай видеокарту без проверки»</div></div><button onclick="talkDad()">Поговорить</button></div><div class="panelrow"><div><b>Входная дверь</b><div class="desc">Выйти во двор и исследовать район</div></div><button class="primary" onclick="goOutside()">Выйти</button></div>');}else{panel('<h2>🏙️ Административный район</h2><p>Здесь начинаются первые дела: магазины, остановки, жилые дома и местные мастерские.</p><div class="panelrow"><div><b>Осмотреть район</b><div class="desc">Пройдись по улице на виртуальном джойстике.</div></div><button onclick="hidePanel()">Понятно</button></div><div class="panelrow"><div><b>Аэропорт</b><div class="desc">Откроется в одном из следующих обновлений.</div></div><button disabled>Позже</button></div><div class="panelrow"><div><b>Домой</b><div class="desc">Вернуться к родителям.</div></div><button class="primary" onclick="goHome()">Домой</button></div>');}};
+window.showHomeActions=function(){if(game.mode==='home'){panel('<h2>🏠 Квартира — утро</h2><p>Ты проснулся дома. Родители уже на кухне. Сегодня можно начать путь к собственной компьютерной мастерской.</p><div class="panelrow"><div><b>Мама</b><div class="desc">«Сначала позавтракай, потом по делам»</div></div><button onclick="talkMom()">Поговорить</button></div><div class="panelrow"><div><b>Папа</b><div class="desc">«Не покупай видеокарту без проверки»</div></div><button onclick="talkDad()">Поговорить</button></div><div class="panelrow"><div><b>Входная дверь</b><div class="desc">Выйти во двор и исследовать район</div></div><button class="primary" onclick="goOutside()">Выйти</button></div>');}else{panel('<h2>🏙️ Административный район</h2><p>Обычный городской день: магазины, остановки, жилые дома, зелёные дворы и местные мастерские.</p><div class="panelrow"><div><b>Осмотреть район</b><div class="desc">Пройдись по улице на виртуальном джойстике.</div></div><button onclick="hidePanel()">Понятно</button></div><div class="panelrow"><div><b>Аэропорт</b><div class="desc">Откроется в одном из следующих обновлений.</div></div><button disabled>Позже</button></div><div class="panelrow"><div><b>Домой</b><div class="desc">Вернуться к родителям.</div></div><button class="primary" onclick="goHome()">Домой</button></div>');}};
 window.talkMom=function(){game.talkedMom=true;toast('Мама: «Сынок, возьми куртку. И не трать все деньги на железки!»');};
 window.talkDad=function(){game.talkedDad=true;toast('Папа: «На б/у рынке торгуйся. Но сначала проверяй комплектующие»');};
 window.goOutside=function(){game.mode='district';game.player.x=0;game.player.z=7;game.player.yaw=Math.PI;game.cameraYaw=Math.PI;hidePanel();locationText();toast('Ты вышел из дома. Добро пожаловать на улицу Орджоникидзе!');};
