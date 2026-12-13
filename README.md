@@ -1,6 +1,6 @@
 # PC Building Society — mobile game prototype
 
-**Current development target:** Android 12 / POCO X3 Pro (8 GB RAM). APK packaging is paused while we build the game world and improve the 3D scene.
+**Current development target:** Android 12 / POCO X3 Pro (8 GB RAM). The debug APK is built automatically by GitHub Actions whenever the game scene, asset folder, or packaging workflow changes.
 
 ## Current playable scene source
 
@@ -20,7 +20,7 @@ Added a generic nine-storey apartment block with three entrance bays, repeated w
 
 ### Administrative District reference update
 
-The second uploaded archive contains six night-time winter photos. The outdoor blockout was rebuilt around the visible reference cues: a long illuminated road, broad junction and marked crossing, snow-covered verges and sidewalks, bare roadside trees, utility cables, a large many-windowed institutional building to the left, distant residential towers to the right, a pale two-storey building across the junction, small stop-side structures, a glass bus shelter, streetlights and parked cars. The district is represented as a winter evening rather than the earlier generic daytime street. It is still a geometric blockout; exact surveyed dimensions and photogrammetry assets are not present in the archive.
+The second uploaded archive contains six night-time winter photos. The outdoor blockout was rebuilt around the visible reference cues: a long illuminated road, broad junction and marked crossing, grass verges and sidewalks, bare roadside trees, utility cables, a large many-windowed institutional building to the left, distant residential towers to the right, a pale two-storey building across the junction, small stop-side structures, a glass bus shelter, streetlights and parked cars. The district is represented as a clear-season daytime scene with no snow. It is still a geometric blockout; exact surveyed dimensions and photogrammetry assets are not present in the archive.
 
 ### World plan
 
@@ -39,11 +39,12 @@ The second uploaded archive contains six night-time winter photos. The outdoor b
 ### Project files
 
 - `game/index.html` — primary game scene and gameplay prototype.
+- `game/assets/material_atlas.svg` — 16-tile material atlas loaded by the WebGL renderer.
 - `PC_Building_Society_3D_Android_Project.zip` — Android wrapper project used later to package the game as an APK.
-- `.github/workflows/build-apk.yml` — manual-only cloud APK packaging workflow. It copies the current `game/index.html` into the Android wrapper before building.
+- `.github/workflows/build-apk.yml` — cloud APK packaging workflow. It copies the current HTML scene and the complete `game/assets/` folder into the Android wrapper before building.
 
 ## APK packaging (later)
 
-APK builds are intentionally **manual only** while development continues. When the game is ready, open **Actions → Build PC Building Society 3D APK → Run workflow**. The resulting APK will be uploaded as an artifact.
+APK builds run automatically on relevant pushes to `main`. You can also start a manual build from **Actions → Build PC Building Society 3D APK → Run workflow**. The resulting APK is uploaded as an artifact.
 
-This is an early prototype. The 3D scene currently uses generated geometric models, not final production assets. Lighting, textures, animation, sound, quests, vehicle interactions and more detailed buildings will be improved in later milestones.
+This is still an early prototype. The material atlas improves surface detail, but buildings, furniture, vehicles and characters are still assembled from generated low-poly geometry rather than final production-grade models. Detailed external meshes, improved lighting/shadows, animation, sound, quests and vehicle interactions remain future work.
