@@ -1,25 +1,33 @@
-# PC Building Society 3D — мобильный прототип
+# PC Building Society — mobile game prototype
 
-Проект для Android 12+ и телефона POCO X3 Pro. Исходный Android-проект находится в архиве `PC_Building_Society_3D_Android_Project.zip`.
+**Current development target:** Android 12 / POCO X3 Pro (8 GB RAM). APK packaging is paused while we build the game world and improve the 3D scene.
 
-## Получить APK без компьютера
+## Current playable scene source
 
-В репозитории настроена облачная сборка через GitHub Actions:
+The main game scene is in `game/index.html`. It uses lightweight WebGL rendered locally on the device, with no external 3D library or network requests at runtime.
 
-1. Открой вкладку **Actions**.
-2. Выбери workflow **Build PC Building Society 3D APK**.
-3. Нажми **Run workflow** на ветке `main` (либо открой уже запущенную сборку после последнего изменения).
-4. Когда сборка завершится со статусом **Success**, открой её и найди **Artifacts**.
-5. Скачай `PC-Building-Society-3D-APK`, распакуй ZIP и установи `PC_Building_Society_3D.apk`.
+### World plan
 
-Если сборка завершилась с ошибкой, открой её и пришли сюда текст ошибки из шага **Build debug APK**.
+1. **Starting apartment — current scene:** player starts at home with parents. The apartment contains a living room, kitchen, furniture and family NPCs. Players can talk to Mom and Dad.
+2. **Administrative District — current outdoor scene:** road, sidewalks, apartment buildings, district administration building, local shop, bus stop, cars, trees and streetlights. The player can walk around using the touch joystick.
+3. **Airport — planned expansion:** not included yet; it will be added after the apartment and first district are polished.
 
-## Что входит в прототип
+### Current controls
 
-- 3D-сцена гаража-мастерской на WebGL.
-- Управление камерой свайпом и приближением.
-- Игровой корпус ПК с компонентами.
-- Вкладки «Елда», «Сборка» и «Озонка».
-- Локальная работа без интернета после установки.
+- Left virtual joystick: move.
+- Drag on the 3D view: rotate camera.
+- Camera button: switch first-person / third-person view.
+- Action button: talk to parents, leave the apartment, inspect the district.
+- Phone button: open the in-game apps **Елда** and **Озонка**.
 
-Это ранний прототип, а не законченная игра. APK будет собираться в облаке; реальная проверка на POCO X3 Pro ещё нужна.
+### Project files
+
+- `game/index.html` — primary game scene and gameplay prototype.
+- `PC_Building_Society_3D_Android_Project.zip` — Android wrapper project used later to package the game as an APK.
+- `.github/workflows/build-apk.yml` — manual-only cloud APK packaging workflow. It copies the current `game/index.html` into the Android wrapper before building.
+
+## APK packaging (later)
+
+APK builds are intentionally **manual only** while development continues. When the game is ready, open **Actions → Build PC Building Society 3D APK → Run workflow**. The resulting APK will be uploaded as an artifact.
+
+This is an early prototype. The 3D scene currently uses generated geometric models, not final production assets. Lighting, textures, animation, sound, quests, vehicle interactions and more detailed buildings will be improved in later milestones.
