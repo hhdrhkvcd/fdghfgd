@@ -48,6 +48,10 @@ jobs:
           test -f game/index.html
           mkdir -p "$PROJECT_DIR/app/src/main/assets"
           cp game/index.html "$PROJECT_DIR/app/src/main/assets/index.html"
+          if [ -d game/assets ]; then
+            mkdir -p "$PROJECT_DIR/app/src/main/assets/assets"
+            cp -R game/assets/. "$PROJECT_DIR/app/src/main/assets/assets/"
+          fi
           MAIN_ACTIVITY="$(find "$PROJECT_DIR" -path '*/src/main/java/com/pcbuildingsociety/mobile/MainActivity.java' -print -quit)"
           if [ -n "$MAIN_ACTIVITY" ] && ! grep -q 'import android.view.View;' "$MAIN_ACTIVITY"; then
             sed -i '/import android.view.WindowManager;/a import android.view.View;' "$MAIN_ACTIVITY"
