@@ -257,9 +257,9 @@ function district(){
  block("quarter_prom_5f",-13.75,-13.75,10,3.9,3,[.56,.61,.67],5,6);
  block("quarter_yuzhny_9f_A",-13.75,-28.75,9.5,6.8,3.25,[.40,.46,.54],9,6);
  block("quarter_yuzhny_9f_B",-28.75,-6.25,3.5,6.8,11.25,[.56,.61,.67],9,4);
- // Community/cultural building landmark, kept as a low white public building.
+ // Дом Дружбы Народов landmark from the supplied scheme, kept as a low white public building.
  block("community_cultural_center",8,-23.75,8.5,4.0,7,[.82,.83,.82],2,5);
- // Stadium field and a simple grandstand.
+ // Стадион «Нефтемаш»: field and a simple grandstand.
  box(-11.25,.12,11.25,11.25,.24,16.25,[.16,.38,.23]);
  box(-17.5,1.0,11.25,1.5,2.0,12.5,[.77,.79,.80]);
  for(let i=0;i<5;i++) box(-17.5,1.15+i*.24,11.25,1.65,.055,12.6,[.60,.64,.67]);
@@ -331,7 +331,7 @@ if(game.mode==='home'){apartment();if(game.third)playerModel();}
 else{district();if(game.third)playerModel();}
 requestAnimationFrame(frame);}
 let prev=0;
-function update(ts){if(!prev)prev=ts;let dt=Math.min(.04,(ts-prev)/1000);prev=ts;const p=game.player,mag=Math.hypot(game.stickX,game.stickY);if(mag>.08){const sx=game.stickX/mag,sy=game.stickY/mag,speed=3.0*dt;const dx=(Math.sin(game.cameraYaw)*sy+Math.cos(game.cameraYaw)*sx)*speed,dz=(Math.cos(game.cameraYaw)*sy-Math.sin(game.cameraYaw)*sx)*speed;let nx=p.x+dx,nz=p.z+dz;if(game.mode==='home'){nx=Math.max(-4.2,Math.min(4.2,nx));nz=Math.max(-3.8,Math.min(4.25,nz));}else{nx=Math.max(-22,Math.min(22,nx));nz=Math.max(-27,Math.min(27,nz));}p.x=nx;p.z=nz;p.yaw=Math.atan2(dx,dz);}requestAnimationFrame(update);}
+function update(ts){if(!prev)prev=ts;let dt=Math.min(.04,(ts-prev)/1000);prev=ts;const p=game.player,mag=Math.hypot(game.stickX,game.stickY);if(mag>.08){const sx=game.stickX/mag,sy=game.stickY/mag,speed=3.0*dt;const dx=(Math.sin(game.cameraYaw)*sy+Math.cos(game.cameraYaw)*sx)*speed,dz=(Math.cos(game.cameraYaw)*sy-Math.sin(game.cameraYaw)*sx)*speed;let nx=p.x+dx,nz=p.z+dz;if(game.mode==='home'){nx=Math.max(-4.2,Math.min(4.2,nx));nz=Math.max(-3.8,Math.min(4.25,nz));}else{nx=Math.max(-43,Math.min(43,nx));nz=Math.max(-48,Math.min(48,nz));}p.x=nx;p.z=nz;p.yaw=Math.atan2(dx,dz);}requestAnimationFrame(update);}
 requestAnimationFrame(frame);requestAnimationFrame(update);
 let dragging=false,lastX=0,lastY=0;
 canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
