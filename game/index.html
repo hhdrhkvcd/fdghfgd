@@ -88,7 +88,7 @@ function cross(a,b){return [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[
 function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
 function lookAt(e,c,u){const z=norm([e[0]-c[0],e[1]-c[1],e[2]-c[2]]),x=norm(cross(u,z)),y=cross(z,x),o=identity();o[0]=x[0];o[1]=y[0];o[2]=z[0];o[4]=x[1];o[5]=y[1];o[6]=z[1];o[8]=x[2];o[9]=y[2];o[10]=z[2];o[12]=-dot(x,e);o[13]=-dot(y,e);o[14]=-dot(z,e);return o;}
 const C={floor:[.48,.46,.40],wall:[.72,.69,.61],wall2:[.60,.63,.64],trim:[.88,.84,.75],wood:[.38,.22,.11],wood2:[.55,.34,.18],sofa:[.15,.25,.35],fabric:[.24,.34,.44],black:[.035,.045,.06],dark:[.10,.12,.15],screen:[.06,.22,.30],blue:[.07,.23,.43],sky:[.40,.56,.67],glass:[.12,.28,.38],white:[.82,.84,.82],cream:[.88,.81,.66],red:[.57,.14,.12],green:[.13,.42,.27],leaf:[.12,.30,.18],metal:[.42,.48,.52],skin:[.78,.53,.36],hair:[.20,.12,.08],pants:[.16,.19,.24],yellow:[.85,.61,.19],road:[.15,.17,.19],line:[.88,.79,.53],concrete:[.46,.48,.47],pink:[.57,.31,.35],glow:[.20,.70,.97]};
-const game={mode:'home',cash:35000,player:{x:0,z:1.15,yaw:0},cameraYaw:0,pitch:.16,cameraDistance:5.4,third:true,stickX:0,stickY:0,last:0,parts:{cpu:false,ram:false,gpu:false},inventory:[],phoneOnTable:true,phoneHeld:false,phoneAnim:null,talkedMom:false,talkedDad:false,questDone:false};
+const game={mode:'home',cash:35000,player:{x:0,z:1.15,yaw:0},cameraYaw:0,pitch:.16,cameraDistance:5.4,third:true,stickX:0,stickY:0,last:0,parts:{cpu:false,ram:false,gpu:false},inventory:[],phoneOnTable:true,phoneHeld:false,phoneAnim:null,pc:{},completedOrders:0,reputation:0,orderComplete:false,talkedMom:false,talkedDad:false,questDone:false};
 function box(x,y,z,sx,sy,sz,col,rot){draw('box',x,y,z,sx,sy,sz,col,rot||0,0);}
 function ball(x,y,z,sx,sy,sz,col,rot,glow){draw('ball',x,y,z,sx,sy,sz,col,rot||0,glow||0);}
 function tube(x,y,z,sx,sy,sz,col,rot){draw('tube',x,y,z,sx,sy,sz,col,rot||0,0);}
@@ -498,7 +498,7 @@ function renderPhoneAnimation(now){
    game.phoneHeld=true;if(a.kind==='table')game.phoneOnTable=false;game.phoneAnim=null;openPhonePanel();return;
   }
  }
- tube(h.x-.22,1.05,h.z-.02,.105,.48,.105,[.10,.32,.62],-.38);
+ tube(h.x-.22,.82+.23*k,h.z-.02,.105,.30+.18*k,.105,[.10,.32,.62],-.38);
  ball(h.x,h.y-.13,h.z,.12,.12,.12,[.78,.55,.39]);
  drawPhoneObject(x,y,z,k);
 }
@@ -581,8 +581,26 @@ function panel(html){const p=document.getElementById('panel');p.innerHTML=html;p
 function hidePanel(){document.getElementById('panel').classList.remove('show');}
 function toast(text){const e=document.getElementById('toast');e.textContent=text;e.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>e.style.display='none',2600);}
 
-function saveGame(){try{localStorage.setItem('pbs_mobile_save_v2',JSON.stringify({cash:game.cash,inventory:game.inventory,talkedMom:game.talkedMom,talkedDad:game.talkedDad,questDone:game.questDone}));}catch(e){}}
-function loadGame(){try{const d=JSON.parse(localStorage.getItem('pbs_mobile_save_v2')||'null');if(!d)return;if(Number.isFinite(d.cash))game.cash=Math.max(0,d.cash);if(Array.isArray(d.inventory))game.inventory=d.inventory.filter(x=>typeof x==='string');game.talkedMom=!!d.talkedMom;game.talkedDad=!!d.talkedDad;game.questDone=!!d.questDone;}catch(e){}}
+
+function saveGame(){
+ try{localStorage.setItem('pbs_mobile_save_v2',JSON.stringify({
+  cash:game.cash,inventory:game.inventory,pc:game.pc,completedOrders:game.completedOrders,
+  reputation:game.reputation,orderComplete:game.orderComplete,talkedMom:game.talkedMom,
+  talkedDad:game.talkedDad,questDone:game.questDone
+ }));}catch(e){}
+}
+function loadGame(){
+ try{
+  const d=JSON.parse(localStorage.getItem('pbs_mobile_save_v2')||'null');if(!d)return;
+  if(Number.isFinite(d.cash))game.cash=Math.max(0,d.cash);
+  if(Array.isArray(d.inventory))game.inventory=d.inventory.filter(x=>typeof x==='string');
+  if(d.pc&&typeof d.pc==='object')game.pc=d.pc;
+  game.completedOrders=Math.max(0,Number(d.completedOrders)||0);
+  game.reputation=Math.max(0,Number(d.reputation)||0);
+  game.orderComplete=!!d.orderComplete;
+  game.talkedMom=!!d.talkedMom;game.talkedDad=!!d.talkedDad;game.questDone=!!d.questDone;
+ }catch(e){}
+}
 function locationText(){document.getElementById('location').textContent=game.mode==='home'?'Квартира · Ижевск':'Административный район · ул. Орджоникидзе';document.getElementById('task').textContent=game.mode==='home'?'ЗАДАНИЕ · Поговори с родителями и выйди во двор':'ЗАДАНИЕ · Осмотрись в районе и найди мастерскую';document.getElementById('actionBtn').textContent=game.mode==='home'?'Действие':'Район';}
 function cashText(){document.getElementById('cash').textContent=game.cash.toLocaleString('ru-RU')+' ₽';}
 window.showHomeActions=function(){
@@ -600,27 +618,102 @@ window.showHomeActions=function(){
  }
 };
 
-window.openBuildPanel=function(){
- const gpu=game.inventory.includes('GTX 1660 SUPER'),ram=game.inventory.includes('DDR4 16 GB'),ssd=game.inventory.includes('SSD 1 TB');
- panel('<h2>🔧 Мастерская в твоей комнате</h2><p>Верстак готов. Здесь будешь собирать, проверять и ремонтировать компьютеры.</p>'+
- '<span class="statpill">Стартовый капитал: '+game.cash.toLocaleString('ru-RU')+' ₽</span>'+
- '<div class="partslot"><div><b>Видеокарта</b><small>'+(gpu?'GTX 1660 SUPER есть в инвентаре':'Пока не куплена')+'</small></div><button onclick="openMarket()">Елда</button></div>'+
- '<div class="partslot"><div><b>Оперативная память</b><small>'+(ram?'DDR4 16 GB есть в инвентаре':'Пока не куплена')+'</small></div><button onclick="openMarket()">Елда</button></div>'+
- '<div class="partslot"><div><b>Накопитель</b><small>'+(ssd?'SSD 1 TB есть в инвентаре':'Пока не куплен')+'</small></div><button onclick="openShop()">Озонка</button></div>'+
- '<div class="panelrow"><div><b>Первый заказ</b><div class="desc">Серёга с Промышленной ждёт свой ПК.</div></div><button class="primary" onclick="toast(\'Заказ принят. Скоро добавим полноценную сборку по слотам!\')">Принять</button></div>'+
- '<button onclick="hidePanel()">Закрыть верстак</button>');
+
+const catalog={
+ cpu:{slot:'cpu',name:'Ryzen 5 2600',price:3500,socket:'AM4',power:65,score:42,detail:'6 ядер · AM4 · без гарантии'},
+ board:{slot:'board',name:'B450M AM4',price:2500,socket:'AM4',detail:'Материнка · б/у'},
+ ram:{slot:'ram',name:'DDR4 16 GB',price:3500,detail:'2×8 GB · б/у'},
+ gpu:{slot:'gpu',name:'GTX 1660 SUPER',price:9000,power:100,score:48,detail:'6 GB · б/у'},
+ ssd:{slot:'ssd',name:'SSD 1 TB',price:4500,detail:'Новый накопитель'},
+ psu:{slot:'psu',name:'Блок питания 650W',price:4000,watts:650,detail:'Проверенный БП'},
+ case:{slot:'case',name:'Корпус RGB',price:4500,detail:'Midi Tower · б/у'},
+ cooler:{slot:'cooler',name:'Кулер AMD Box',price:500,detail:'Штатное охлаждение'}
+};
+const slots=['cpu','board','ram','gpu','ssd','psu','case','cooler'];
+const slotNames={cpu:'Процессор',board:'Материнская плата',ram:'Оперативная память',gpu:'Видеокарта',ssd:'Накопитель',psu:'Блок питания',case:'Корпус',cooler:'Охлаждение'};
+function renderBuild(){
+ const rows=slots.map(slot=>{
+  const id=game.pc[slot],p=id?catalog[id]:null;
+  const has=Object.keys(catalog).some(k=>catalog[k].slot===slot&&game.inventory.includes(catalog[k].name));
+  return '<div class="partslot"><div><b>'+slotNames[slot]+'</b><small>'+(p?p.name:has?'Деталь лежит в инвентаре':'Не куплено')+'</small></div>'+
+   (p?'<button onclick="removePart(\''+slot+'\')">Снять</button>':has?'<button onclick="installPart(\''+slot+'\')">Установить</button>':'<button disabled>Нет детали</button>')+'</div>';
+ }).join('');
+ const done=slots.filter(k=>!!game.pc[k]).length;
+ panel('<h2>🔧 Компьютерная мастерская</h2><p>Заказ Серёги с Промышленной. Собери компьютер из восьми компонентов, затем проверь совместимость и включи его.</p>'+
+ '<span class="statpill">Установлено: '+done+'/8</span><span class="statpill">Заказов: '+game.completedOrders+'</span><span class="statpill">Репутация: '+game.reputation+'</span>'+
+ '<div class="progress"><i style="width:'+Math.round(done/8*100)+'%"></i></div>'+rows+
+ '<div class="panelrow"><div><b>Запуск и тестирование</b><div class="desc">Сокет, питание и производительность.</div></div><button class="primary" onclick="testBuild()">Запустить</button></div>'+
+ '<div class="panelrow"><div><b>Закупка деталей</b><div class="desc">Елда и Озонка прямо в телефоне.</div></div><button onclick="requestPhone()">Телефон</button></div>'+
+ '<p>Свободные детали: '+(game.inventory.length?game.inventory.join(', '):'пусто')+'</p><button onclick="hidePanel()">Закрыть верстак</button>');
+}
+window.openBuildPanel=function(){renderBuild();};
+window.installPart=function(slot){
+ const id=Object.keys(catalog).find(k=>catalog[k].slot===slot&&game.inventory.includes(catalog[k].name));
+ if(!id){toast('Этой детали нет в инвентаре.');return;}
+ if(game.pc[slot]){toast('Сначала сними установленную деталь.');return;}
+ game.pc[slot]=id;game.inventory.splice(game.inventory.indexOf(catalog[id].name),1);
+ saveGame();renderBuild();toast('Установлено: '+catalog[id].name);
+};
+window.removePart=function(slot){
+ const id=game.pc[slot];if(!id)return;
+ game.inventory.push(catalog[id].name);delete game.pc[slot];
+ saveGame();renderBuild();toast('Деталь возвращена в инвентарь.');
+};
+window.testBuild=function(){
+ const missing=slots.filter(k=>!game.pc[k]);
+ if(missing.length){toast('Не хватает: '+missing.map(k=>slotNames[k]).join(', '));return;}
+ const cpu=catalog[game.pc.cpu],board=catalog[game.pc.board],gpu=catalog[game.pc.gpu],psu=catalog[game.pc.psu];
+ if(cpu.socket!==board.socket){toast('Ошибка: сокет процессора не подходит к материнской плате.');return;}
+ if((gpu.power||100)+(cpu.power||65)>(psu.watts||0)){toast('Ошибка: блоку питания не хватает мощности.');return;}
+ const score=cpu.score+gpu.score,reward=18000+Math.min(7000,score*55);
+ if(!game.orderComplete){
+  game.cash+=reward;game.completedOrders++;game.reputation++;game.orderComplete=true;game.questDone=true;
+  saveGame();cashText();
+  panel('<h2>✅ ПК успешно запустился!</h2><p>Серёга проверил компьютер и остался доволен. Видеокарта шумит, но зато работает.</p>'+
+   '<span class="statpill">Производительность: '+score+'/100</span><span class="statpill">Репутация: '+game.reputation+'</span>'+
+   '<h2 style="color:#83edb1">+'+reward.toLocaleString('ru-RU')+' ₽</h2><p>Серёга: «Нормально собрал. А скидка для своих будет?»</p><button class="primary" onclick="hidePanel()">Продолжить</button>');
+ }else panel('<h2>✅ Проверка пройдена</h2><p>Компьютер включается. Условная производительность: '+score+'/100.</p><button onclick="hidePanel()">Закрыть</button>');
 };
 window.talkMom=function(){game.talkedMom=true;saveGame();toast('Мама: «Сынок, возьми куртку. И не трать все деньги на железки!»');};
 window.talkDad=function(){game.talkedDad=true;saveGame();toast('Папа: «На б/у рынке торгуйся. Но сначала проверяй комплектующие»');};
 window.goOutside=function(){game.mode='district';game.player.x=0;game.player.z=7;game.player.yaw=Math.PI;game.cameraYaw=Math.PI;hidePanel();locationText();toast('Ты вышел из дома. Добро пожаловать на улицу Орджоникидзе!');};
 window.goHome=function(){game.mode='home';game.player.x=0;game.player.z=1.1;game.player.yaw=0;game.cameraYaw=0;hidePanel();locationText();toast('Ты вернулся домой. Родители на месте.');};
-window.openPhone=function(){panel('<h2>📱 Телефон</h2><p>Твой телефон — главный помощник в начале карьеры.</p><div class="panelrow"><div><b>Елда</b><div class="desc">Б/у комплектующие, объявления и торг.</div></div><button onclick="openMarket()">Открыть</button></div><div class="panelrow"><div><b>Озонка</b><div class="desc">Новые детали и расходники.</div></div><button onclick="openShop()">Открыть</button></div><div class="panelrow"><div><b>Карта города</b><div class="desc">Сейчас доступен Административный район.</div></div><button onclick="showHomeActions()">Карта</button></div>');};
+
+function openPhonePanel(){
+ panel('<h2>📱 Телефон</h2><p>POCO X3 Pro · 8 GB RAM · батарея держится на честном слове.</p>'+
+ '<div class="panelrow"><div><b>Елда</b><div class="desc">Б/у комплектующие, объявления и торг.</div></div><button onclick="openMarket()">Открыть</button></div>'+
+ '<div class="panelrow"><div><b>Озонка</b><div class="desc">Новые детали и расходники.</div></div><button onclick="openShop()">Открыть</button></div>'+
+ '<div class="panelrow"><div><b>Мастерская</b><div class="desc">Сборка ПК и инвентарь.</div></div><button onclick="openBuildPanel()">Открыть</button></div>'+
+ '<button class="primary" onclick="putPhoneAway()">Убрать телефон в карман</button>');
+}
+window.openPhone=openPhonePanel;
 function buy(name,cost){if(game.cash<cost){toast('Не хватает денег. Пока придётся копить.');return;}game.cash-=cost;game.inventory.push(name);cashText();saveGame();toast('Куплено: '+name);}
-window.openMarket=function(){panel('<h2>📱 Елда — объявления</h2><div class="panelrow"><div><b>GTX 1660 SUPER</b><div class="desc">12 000 ₽ · «Не майнила, мамой клянусь»</div></div><button onclick="marketBuy()">Купить</button></div><div class="panelrow"><div><b>DDR4 16 GB</b><div class="desc">4 000 ₽ · «Иногда забывает»</div></div><button onclick="ramBuy()">Купить</button></div><div class="panelrow"><div><b>RTX 4090</b><div class="desc">120 000 ₽ · царапины, гарантии нет</div></div><button class="gold" onclick="haggle()">Торг 90к</button></div><p>В инвентаре: '+(game.inventory.length?game.inventory.join(', '):'пока пусто')+'</p>');};
+
+function buyPart(id){
+ const p=catalog[id];if(!p)return;
+ if(game.inventory.includes(p.name)||slots.some(k=>game.pc[k]===id)){toast('Эта деталь у тебя уже есть.');return;}
+ if(game.cash<p.price){toast('Не хватает денег: '+p.price.toLocaleString('ru-RU')+' ₽.');return;}
+ game.cash-=p.price;game.inventory.push(p.name);cashText();saveGame();toast('Куплено: '+p.name);
+ if(['cpu','board','ram','gpu','psu','case'].includes(id))openMarket();else openShop();
+}
+window.openMarket=function(){
+ const ids=['cpu','board','ram','gpu','psu','case'];
+ const rows=ids.map(id=>{
+  const p=catalog[id],owned=game.inventory.includes(p.name)||slots.some(k=>game.pc[k]===id);
+  return '<div class="panelrow"><div><b>'+p.name+'</b><div class="desc">'+p.price.toLocaleString('ru-RU')+' ₽ · '+p.detail+'</div></div><button '+(owned?'disabled':'')+' onclick="buyPart(\''+id+'\')">'+(owned?'Есть':'Купить')+'</button></div>';
+ }).join('');
+ panel('<h2>📱 Елда — объявления</h2><p>Б/у комплектующие. Торгуйся и проверяй состояние.</p>'+rows+
+ '<div class="panelrow"><div><b>RTX 4090 без гарантии</b><div class="desc">120 000 ₽ · «Не майнила, просто работала 24/7»</div></div><button class="gold" onclick="haggle()">Торг 90к</button></div>');
+};
 window.haggle=function(){toast('Ты предложил 90 000 ₽. Продавец: «За такие деньги только коробку покажу!»');};
-window.marketBuy=function(){buy('GTX 1660 SUPER',12000);};window.ramBuy=function(){buy('DDR4 16 GB',4000);};
-window.openShop=function(){panel('<h2>🛒 Озонка — новые комплектующие</h2><div class="panelrow"><div><b>SSD 1 TB</b><div class="desc">7 500 ₽</div></div><button onclick="ssdBuy()">Купить</button></div><div class="panelrow"><div><b>Блок питания 650W</b><div class="desc">6 000 ₽</div></div><button onclick="psuBuy()">Купить</button></div><div class="panelrow"><div><b>Корпус с RGB</b><div class="desc">5 500 ₽</div></div><button onclick="caseBuy()">Купить</button></div>');};
-window.ssdBuy=function(){buy('SSD 1 TB',7500);};window.psuBuy=function(){buy('Блок питания 650W',6000);};window.caseBuy=function(){buy('Корпус RGB',5500);};
+window.openShop=function(){
+ const ids=['ssd','cooler'];
+ const rows=ids.map(id=>{
+  const p=catalog[id],owned=game.inventory.includes(p.name)||slots.some(k=>game.pc[k]===id);
+  return '<div class="panelrow"><div><b>'+p.name+'</b><div class="desc">'+p.price.toLocaleString('ru-RU')+' ₽ · '+p.detail+'</div></div><button '+(owned?'disabled':'')+' onclick="buyPart(\''+id+'\')">'+(owned?'Есть':'Купить')+'</button></div>';
+ }).join('');
+ panel('<h2>🛒 Озонка — новые комплектующие</h2><p>Новые детали и расходники. Доставка в квартиру.</p>'+rows);
+};
 loadGame();locationText();cashText();
 window.addEventListener('resize',()=>{canvas.width=0;});
 })();
