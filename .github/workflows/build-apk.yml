@@ -2,8 +2,6 @@ name: Build PC Building Society 3D APK
 
 on:
   workflow_dispatch:
-  push:
-    branches: [ main ]
 
 permissions:
   contents: read
@@ -26,14 +24,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Unpack Android project
+      - name: Unpack Android project and apply latest game scene
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p android_project
           unzip -q PC_Building_Society_3D_Android_Project.zip -d android_project
-          echo "Project archive contents:"
-          find android_project -maxdepth 3 -type f | sort | head -100
           SETTINGS_FILE="$(find android_project -name settings.gradle -print -quit)"
           if [ -z "$SETTINGS_FILE" ]; then
             echo "settings.gradle was not found inside the project ZIP"
@@ -41,6 +37,9 @@ jobs:
           fi
           PROJECT_DIR="$(dirname "$SETTINGS_FILE")"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          test -f game/index.html
+          mkdir -p "$PROJECT_DIR/app/src/main/assets"
+          cp game/index.html "$PROJECT_DIR/app/src/main/assets/index.html"
           MAIN_ACTIVITY="$(find "$PROJECT_DIR" -path '*/src/main/java/com/pcbuildingsociety/mobile/MainActivity.java' -print -quit)"
           if [ -n "$MAIN_ACTIVITY" ] && ! grep -q 'import android.view.View;' "$MAIN_ACTIVITY"; then
             sed -i '/import android.view.WindowManager;/a import android.view.View;' "$MAIN_ACTIVITY"
