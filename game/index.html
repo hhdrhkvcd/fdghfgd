@@ -198,31 +198,158 @@ function car(x,z,color,yaw){shadow(x,z,1.55,.88);box(x,.48,z,2.65,.62,1.22,color
 function lamp(x,z){tube(x,2.1,z,.10,4.2,.10,C.metal);box(x+.5,4.1,z,.95,.09,.09,C.metal);ball(x+.95,4.0,z,.20,.20,.20,[.98,.83,.50],0,.32);}
 function tree(x,z){tube(x,.95,z,.30,1.9,.30,[.32,.19,.10]);ball(x,2.45,z,1.8,2.0,1.8,C.leaf);ball(x-.55,2.15,z+.2,1.0,1.1,1.0,[.15,.37,.22]);ball(x+.55,2.3,z-.15,1.05,1.2,1.0,[.18,.40,.22]);}
 function busStop(x,z){box(x,2.25,z,3.7,.18,1.2,C.metal);[-1.7,1.7].forEach(dx=>tube(x+dx,1.2,z,.11,2.3,.11,C.metal));box(x,1.3,z-.05,3.4,1.55,.05,C.glass);box(x,1.9,z,3.9,.08,1.35,C.metal);box(x,0.58,z+.42,2.4,.14,.55,C.wood2);box(x+2.3,1.85,z+.1,.45,1.0,.18,C.blue);box(x+2.3,1.85,z+.21,.34,.65,.04,C.white);}
-function district(){box(0,-.16,0,70,.32,70,[.35,.40,.38]);box(0,-.01,0,7,.05,60,C.road);for(let z=-27;z<30;z+=7){box(0,.025,z, .14,.02,3.0,C.line);}box(-5.1,.03,0,3.2,.08,60,C.concrete);box(5.1,.03,0,3.2,.08,60,C.concrete);
-// sidewalks and curb
-box(-3.65,.12,0,.18,.22,60,C.trim);box(3.65,.12,0,.18,.22,60,C.trim);
-for(let i=-2;i<=2;i++){box(i*.58,.07,3.0,.34,.025,1.5,C.white);}
-// district buildings
-building(-10,-12,9,7,10,[.63,.65,.62],true);building(8,-12,7,7,6,[.65,.56,.43],true);building(-10,14,9,7,9,[.73,.67,.55],false);building(9,14,8,7,11,[.61,.65,.69],false);building(0,-22,8,5,7,[.55,.60,.64],true);
-// entrance to administration
-box(-10,.65,-8.25,2.2,1.3,.3,C.trim);box(-10,2.4,-8.2,5.2,.18,.35,C.yellow);box(-10,1.4,-8.0,1.2,2.6,.15,C.glass);
-box(-10,5.45,-15.65,4.2,.45,.15,C.blue);box(-10,5.45,-15.54,3.85,.22,.03,C.white);
-// local shop signage
-box(8,3.0,-8.35,4.2,.55,.18,C.red);box(8,3.0,-8.22,3.8,.22,.03,C.white);box(8,1.2,-8.28,1.1,2.1,.06,C.glass);
-// parked cars
-car(-2.7,-3.6,[.55,.12,.10],0);car(2.8,5.1,[.16,.23,.43],Math.PI);
-car(-7.3,2.6,[.68,.68,.62],Math.PI/2);
-// bus stop and benches
-busStop(5.7,-1.7);box(5.7,.47,-.1,2.0,.12,.45,C.wood2);[-.85,.85].forEach(dx=>tube(5.7+dx,.24,-.1,.07,.45,.07,C.metal));
-// street lamps and trees
-[-15,-5,7,18].forEach(z=>{lamp(-4.4,z);lamp(4.4,z+2);});
-tree(-6.3,-10);tree(6.6,-14);tree(-6.6,12);tree(6.7,11);tree(-14,2);tree(14,3);
-// garbage bins and pedestrian signs
-box(-4.3,.55,-1.0,.6,1.1,.55,[.16,.32,.22]);box(-4.3,1.14,-1.0,.66,.08,.60,C.dark);
-box(4.3,1.3,6.8,.5,2.6,.16,C.metal);box(4.3,2.4,6.8,.68,.55,.15,C.blue);ball(4.3,2.4,6.88,.20,.20,.04,C.white);
+function district(){
+ // Winter evening reconstruction based on the six uploaded neighborhood views.
+ const snow=[.60,.67,.73], snowBright=[.78,.82,.84], snowShadow=[.43,.50,.58];
+ const asphalt=[.105,.13,.16], slush=[.31,.36,.40], curb=[.49,.54,.59];
+ const concrete=[.34,.38,.42], facade=[.42,.43,.42], facade2=[.35,.38,.42];
+ const warm=[.95,.58,.24], lit=[.98,.74,.43], darkglass=[.07,.13,.18];
+ // Ground snow plain and wide winter roads.
+ box(0,-.18,0,76,.36,78,snowShadow);
+ box(0,-.045,0,7.8,.07,64,asphalt);
+ box(0,-.035,5.5,58,.07,8.4,asphalt);
+ // Slushy tire tracks and wet road sheen.
+ for(let z=-27;z<30;z+=8){
+   box(-1.25,.004,z,.10,.012,3.8,slush);
+   box(1.25,.004,z,.10,.012,3.8,slush);
+ }
+ box(0,.006,-4, .11,.012,50,[.68,.69,.66]);
+ // Road edges, sidewalks, curb line.
+ box(-6.0,.07,0,3.5,.20,65,concrete);
+ box(6.0,.07,0,3.5,.20,65,concrete);
+ box(-4.15,.10,0,.24,.20,65,curb);
+ box(4.15,.10,0,.24,.20,65,curb);
+ // Snow piled beside the road and along the corner islands.
+ box(-4.55,.28,0,.62,.48,63,snow);
+ box(4.55,.26,0,.55,.42,63,snow);
+ box(-10,.20,5.8,10,.34,1.15,snow);
+ box(10,.20,5.8,10,.34,1.15,snow);
+ for(let i=0;i<18;i++){
+   const z=-28+i*3.1;
+   ball(-4.5,.22,z,.42,.26,.7,snowBright);
+   ball(4.5,.20,z+1.0,.38,.23,.62,snowBright);
+ }
+ // Pedestrian crossing at the near intersection.
+ for(let i=-3;i<=3;i++) box(i*.68,.014,1.9,.40,.022,2.1,snowBright);
+ // Main institutional block on the left, tall and many-windowed.
+ box(-12,7.55,-16,11,15.1,9,facade);
+ box(-12,15.25,-16,11.35,.32,9.3,[.28,.30,.31]);
+ for(let floor=0;floor<7;floor++){
+   const y=1.35+floor*2.0;
+   box(-12,y,-11.42,10.7,.09,.10,[.30,.31,.30]);
+   for(let col=0;col<7;col++){
+     const x=-16.55+col*1.52;
+     const isLit=((floor*7+col)%9===2)||((floor*3+col)%13===0);
+     box(x,y+.28,-11.37,1.04,1.10,.08,isLit?warm:darkglass);
+     box(x,y+.28,-11.31,.055,1.12,.025,[.47,.47,.44]);
+     box(x,y+.28,-11.31,1.05,.05,.025,[.47,.47,.44]);
+   }
+ }
+ // Recessed ground floor and office entrance.
+ box(-12,.95,-11.32,2.05,1.85,.10,[.12,.17,.21]);
+ box(-12,.88,-11.24,1.55,1.48,.04,[.25,.34,.39]);
+ box(-12,2.15,-11.24,2.5,.18,.12,[.50,.53,.52]);
+ // Tall residential blocks in the distant right-hand background.
+ box(15,6.6,-23,8,13.2,8,facade2);
+ for(let floor=0;floor<6;floor++){
+   for(let col=0;col<4;col++){
+     const x=12.25+col*1.83, y=1.25+floor*2.0;
+     const isLit=(floor*5+col)%8===1;
+     box(x,y,-18.88,1.05,1.05,.06,isLit?warm:darkglass);
+     box(x,y,-18.82,.05,1.12,.025,[.43,.46,.47]);
+   }
+ }
+ box(22,5.4,-19,7,10.8,7,[.31,.34,.38]);
+ for(let floor=0;floor<5;floor++) for(let col=0;col<3;col++){
+   const x=19.8+col*2.0,y=1.25+floor*2;
+   box(x,y,-15.42,.95,.92,.05,((floor+col)%7===0)?warm:darkglass);
+ }
+ // Smaller pale low-rise building across the junction on the right.
+ box(10,2.25,-8.6,7.0,4.5,6.4,[.70,.57,.45]);
+ box(10,4.58,-8.6,7.35,.24,6.7,[.36,.25,.20]);
+ box(10,4.74,-8.6,7.48,.12,6.8,snow);
+ for(let floor=0;floor<2;floor++){
+   for(let col=0;col<4;col++){
+     const x=7.35+col*1.75,y=1.28+floor*1.65;
+     box(x,y,-5.34,1.03,1.05,.06,((floor+col)%4===1)?lit:darkglass);
+     box(x,y,-5.28,.06,1.10,.025,[.73,.65,.56]);
+   }
+ }
+ // Shopfront with a warm sign, small windows and bright doorway.
+ box(10,.95,-5.25,2.1,1.8,.08,[.14,.20,.23]);
+ box(10,2.85,-5.18,4.7,.48,.12,[.62,.16,.12],0);
+ box(10,2.85,-5.10,4.4,.24,.035,lit,0,.24);
+ box(10,1.2,-5.12,.9,2.2,.06,[.65,.39,.24]);
+ // Small service kiosk / stop-side building visible in the photos.
+ box(2.4,1.2,-1.7,3.0,2.4,2.1,[.31,.35,.37]);
+ box(2.4,2.45,-1.7,3.18,.16,2.28,snowBright);
+ box(2.4,1.35,-.62,2.65,1.15,.055,[.08,.16,.21]);
+ box(2.4,1.35,-.56,2.42,.92,.025,[.25,.37,.42]);
+ // Glass bus shelter at the right side, with snow on its roof.
+ box(7.25,2.25,-.1,3.8,.16,1.55,[.28,.34,.39]);
+ box(7.25,2.36,-.1,3.88,.18,1.62,snowBright);
+ [-1.78,1.78].forEach(dx=>tube(7.25+dx,1.2,-.1,.09,2.25,.09,[.42,.49,.53]));
+ box(7.25,1.23,.65,3.52,1.75,.035,[.18,.30,.37]);
+ box(7.25,.68,.05,2.55,.14,.45,[.32,.23,.17]);
+ // Stop sign, blue with warm lamp.
+ box(9.65,1.75,.95,.42,1.25,.16,[.13,.31,.48]);
+ box(9.65,1.82,.86,.27,.68,.035,[.88,.91,.89]);
+ // Cars on snow-cleared street.
+ car(-2.8,-3.6,[.56,.12,.10],0);
+ car(2.4,8.3,[.17,.23,.34],Math.PI);
+ car(-8.1,3.4,[.60,.62,.64],Math.PI/2);
+ // Snow rests on parked car roofs.
+ box(-2.8,1.22,-3.6,1.35,.07,.70,snow);
+ box(2.4,1.22,8.3,1.35,.07,.70,snow);
+ // Bare deciduous winter trees: dark trunks and fine branch silhouettes.
+ function bareTree(x,z,h){
+   tube(x,h*.48,z,.20,h*.96,.20,[.20,.18,.16]);
+   for(let k=0;k<4;k++){
+     const y=h*(.42+k*.105), spread=.55+k*.24;
+     box(x-spread*.48,y+.08,z,.055,.07,spread,[.24,.22,.20],.18);
+     box(x+spread*.48,y+.16,z,.055,.07,spread,[.24,.22,.20],-.18);
+     box(x,y+.20,z-spread*.42,spread,.06,.055,[.24,.22,.20],.12);
+   }
+   for(let k=0;k<3;k++){
+     box(x-.32+k*.32,h*(.78+k*.035),z,.035,.055,.72,[.25,.22,.20],.20-k*.18);
+   }
+   ball(x,.14,z,.62,.22,.62,snowBright);
+ }
+ [-5.7,-4.8,-3.9].forEach((x,i)=>bareTree(x,-6+i*5,5.7+(i%2)*.7));
+ [-8,-7,7,13].forEach((z,i)=>bareTree(i<2?-7.0:7.0,z,5.4+(i%2)*.5));
+ bareTree(-15,3,6.3);bareTree(14,5,5.6);bareTree(-5,17,5.7);
+ // Street lamps with visible warm pools of light, typical snowy evening.
+ function winterLamp(x,z){
+   tube(x,3.0,z,.11,6.0,.11,[.22,.25,.27]);
+   box(x+.50,5.78,z,.95,.08,.08,[.25,.27,.28]);
+   ball(x+.94,5.68,z,.22,.16,.22,[1.0,.70,.34],0,.65);
+   ball(x+.94,5.4,z,.75,.30,.75,[.78,.58,.30],0,.10);
+ }
+ [-19,-10,0,11,22].forEach(z=>{winterLamp(-4.0,z);});
+ [-14,-3,9,20].forEach(z=>{winterLamp(4.0,z);});
+ // Traffic lights and pedestrian crossing signs.
+ tube(-4.8,2.0,3.2,.10,4.0,.10,[.20,.23,.25]);
+ box(-4.8,3.55,3.2,.45,.95,.35,[.045,.055,.065]);
+ ball(-4.8,3.85,3.40,.13,.13,.10,[.85,.13,.10],0,.22);
+ ball(-4.8,3.55,3.40,.13,.13,.10,[.87,.55,.13],0,.18);
+ ball(-4.8,3.25,3.40,.13,.13,.10,[.10,.55,.22],0,.16);
+ // Utility poles and overhead lines crossing the road.
+ [-16,-2,13].forEach(z=>{
+   tube(-5.4,3.6,z,.09,7.2,.09,[.22,.23,.22]);
+   box(-5.4,6.8,z,1.8,.08,.08,[.22,.23,.22]);
+ });
+ for(let z=-16;z<15;z+=14){
+   box(0,6.9,z,10.7,.035,.035,[.15,.16,.17]);
+ }
+ // Low snow mounds in the open corner and along curbs.
+ for(let i=0;i<8;i++){
+   ball(-13+i*.55,.20,8.5,.52,.24,.55,snow);
+   ball(12+i*.48,.18,7.9,.50,.20,.53,snowBright);
+ }
+ // Blue-white winter atmosphere: no pedestrians or identifiable people from the photos.
 }
 function frame(t){const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(window.devicePixelRatio||1,1.25),W=Math.max(1,Math.floor(w*dpr)),H=Math.max(1,Math.floor(h*dpr));if(canvas.width!==W||canvas.height!==H){canvas.width=W;canvas.height=H;gl.viewport(0,0,W,H);}
-gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(game.mode==='home'?.24:.42,game.mode==='home'?.31:.53,game.mode==='home'?.40:.62,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(game.mode==='home'?.24:.035,game.mode==='home'?.31:.060,game.mode==='home'?.40:.095,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
 const p=game.player,py=p.yaw,cy=game.cameraYaw;let eye,center;
 if(game.third){eye=[p.x-Math.sin(cy)*4.8,2.55+game.pitch*2,p.z-Math.cos(cy)*4.8];center=[p.x,1.15,p.z];}
 else{eye=[p.x,.98,p.z];center=[p.x+Math.sin(cy)*3,1.0+game.pitch,p.z+Math.cos(cy)*3];}
