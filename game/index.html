@@ -253,12 +253,12 @@ function district(){
    box(.8,.064,z,.055,.012,3.2,[.31,.36,.41]);
  }
  for(let i=-3;i<=3;i++) box(i*.55,.07,-7.0,.30,.025,1.2,[.84,.84,.80]);
- // Neat grass verges instead of snow banks.
+ // Neat grass verges instead of grass edges.
  for(let z=-48;z<49;z+=8){
    box(-4.25,.04,z,1.05,.08,5.6,grass);
    box(4.25,.04,z+2,1.05,.08,5.6,grass);
  }
- // Reusable low-poly building with facade windows and snow-covered roof.
+ // Reusable low-poly building with facade windows and roof surfaces.
  function block(name,x,z,w,h,d,color,rows,cols){
    // Main shell, parapet and dark flat roof with utility details.
    box(x,h/2,z,w,h,d,color);
@@ -359,7 +359,7 @@ function district(){
      box(x,2.08,z,2.35,.12,2.4,[.28,.31,.33]);
    }
  }
- // Winter bus stop and a lit roadside kiosk.
+ // Bus stop and a lit roadside kiosk.
  busStop(4.8,8.5);
  block("small_stop_side_kiosk",2.5,13.2,3.0,2.5,2.5,[.35,.39,.42],1,2);
  // Cars parked on the cleared road.
