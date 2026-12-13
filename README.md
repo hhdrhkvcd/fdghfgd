@@ -10,6 +10,10 @@ The main game scene is in `game/index.html`. It uses lightweight WebGL rendered 
 
 The uploaded reference archive contained 18 JPG photos of the apartment (including a duplicate hallway angle). The current apartment scene was rebuilt from the visible room details: warm patterned wallpaper, laminate floor, balcony window with peach curtains, dark-blue star-pattern bed cover, wooden wardrobe/display cabinet, desk and PC setup, compact kitchen corner. People and children's toys from the photographs are not reproduced in the game. Mom and Dad remain separate fictional game NPCs for the opening story. No exterior district photos were found in this archive, so the Administrative District remains a separate blockout until its reference photos are supplied.
 
+### District map layout update
+
+The user's supplied standalone HTML map is treated as a layout reference, not copied verbatim: its building and road positions are compressed into the game's walkable WebGL scene. The update adds the Ordzhonikidze main road, Promyshlennaya and cross streets, a stepped main residential block, five- and nine-storey Soviet-style quarters, the Dom Druzhby Narodov public-building landmark, Neftemash stadium field and stand, private-house/garage sector, bus stop, winter road surfaces and streetlights. Walking bounds were expanded so the player can explore more of the block. The supplied HTML's external script tags do not load Three.js/OrbitControls, so its code would not run as pasted; the game keeps its existing lightweight WebGL renderer instead.
+
 ### Residential block update
 
 Added a generic nine-storey apartment block with three entrance bays, repeated window rows and alternating balconies. The design is inspired by the user-provided local reference and public building-type information; the game files do not store the exact home address or apartment details.
